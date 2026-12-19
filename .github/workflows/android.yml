@@ -45,6 +45,7 @@ jobs:
           mkdir -p scenes scripts build "$HOME/.config/godot"
           cp main.tscn scenes/main.tscn
           cp player.gd scripts/player.gd
+          cp world.gd scripts/world.gd
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
 
