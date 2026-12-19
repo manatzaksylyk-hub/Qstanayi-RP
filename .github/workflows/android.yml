@@ -23,7 +23,7 @@ jobs:
       - name: Install Java and Android SDK components
         run: |
           apt-get update
-          apt-get install -y openjdk-17-jdk unzip
+          apt-get install -y openjdk-17-jdk unzip curl
           yes | /usr/lib/android-sdk/cmdline-tools/cmdline-tools/bin/sdkmanager --licenses || true
           /usr/lib/android-sdk/cmdline-tools/cmdline-tools/bin/sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
 
