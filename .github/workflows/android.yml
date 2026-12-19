@@ -25,8 +25,12 @@ jobs:
         run: |
           apt-get update
           apt-get install -y openjdk-17-jdk unzip curl
-          yes | /usr/lib/android-sdk/cmdline-tools/cmdline-tools/bin/sdkmanager --licenses || true
-          /usr/lib/android-sdk/cmdline-tools/cmdline-tools/bin/sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          SDKMANAGER=/usr/lib/android-sdk/cmdline-tools/cmdline-tools/bin/sdkmanager
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          test -x /usr/lib/android-sdk/build-tools/34.0.0/apksigner
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" -noprompt
 
       - name: Install Godot Android export templates
         run: |
@@ -74,6 +78,9 @@ jobs:
           package/name="Qstanayi RP"
           version/code=1
           version/name="1.0"
+          keystore/debug="$HOME/.android/debug.keystore"
+          keystore/debug_user="androiddebugkey"
+          keystore/debug_password="android"
           EOF
 
       - name: Import and validate project
@@ -86,6 +93,7 @@ jobs:
         run: |
           test -s build/Qstanayi-RP.apk
           file build/Qstanayi-RP.apk
+          unzip -t build/Qstanayi-RP.apk >/dev/null
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
