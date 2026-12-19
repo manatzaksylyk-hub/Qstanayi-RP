@@ -14,6 +14,7 @@ jobs:
 
     env:
       ANDROID_HOME: /usr/lib/android-sdk
+      ANDROID_SDK_ROOT: /usr/lib/android-sdk
       JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
 
     steps:
@@ -25,23 +26,27 @@ jobs:
           apt-get update
           apt-get install -y openjdk-17-jdk unzip curl
           yes | /usr/lib/android-sdk/cmdline-tools/cmdline-tools/bin/sdkmanager --licenses || true
-          /usr/lib/android-sdk/cmdline-tools/cmdline-tools/bin/sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+          /usr/lib/android-sdk/cmdline-tools/cmdline-tools/bin/sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Install Godot Android export templates
         run: |
           mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
-          curl -L --fail --retry 3 \
-            https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz \
-            -o /tmp/godot-templates.tpz
+          curl -L --fail --retry 3 https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -o /tmp/godot-templates.tpz
           mkdir -p /tmp/godot-templates
           unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
           cp /tmp/godot-templates/templates/* "$HOME/.local/share/godot/export_templates/4.3.stable/"
 
       - name: Prepare project
         run: |
-          mkdir -p scenes scripts build
+          mkdir -p scenes scripts build "$HOME/.config/godot"
           cp main.tscn scenes/main.tscn
           cp player.gd scripts/player.gd
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [resource]
+          config_version = 5
+          export/android/android_sdk_path = "/usr/lib/android-sdk"
+          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
+          EOF
 
       - name: Create Android export preset
         run: |
