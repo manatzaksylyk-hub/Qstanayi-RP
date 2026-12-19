@@ -43,6 +43,15 @@ func _make_city() -> void:
     ground_mat.albedo_color = Color(0.25, 0.32, 0.27)
     ground.material_override = ground_mat
     add_child(ground)
+    var ground_body := StaticBody3D.new()
+    ground_body.name = "GroundCollision"
+    add_child(ground_body)
+    var ground_collision := CollisionShape3D.new()
+    var ground_shape := BoxShape3D.new()
+    ground_shape.size = Vector3(240, 0.5, 240)
+    ground_collision.shape = ground_shape
+    ground_collision.position.y = -0.25
+    ground_body.add_child(ground_collision)
     _box(self, "Main avenue", Vector3(0, 0.015, 0), Vector3(13, 0.03, 240), Color(0.12, 0.13, 0.15))
     _box(self, "Cross street", Vector3(0, 0.02, 0), Vector3(240, 0.04, 12), Color(0.12, 0.13, 0.15))
     _box(self, "Central street", Vector3(42, 0.02, 0), Vector3(9, 0.04, 240), Color(0.14, 0.15, 0.17))
@@ -68,7 +77,8 @@ func _make_city() -> void:
 func _make_lighting() -> void:
     var env := WorldEnvironment.new()
     var environment := Environment.new()
-    environment.background_mode = Environment.BG_SKY
+    environment.background_mode = Environment.BG_COLOR
+    environment.background_color = Color(0.38, 0.61, 0.82)
     environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     environment.ambient_light_color = Color(0.58, 0.68, 0.82)
     environment.ambient_light_energy = 0.8
