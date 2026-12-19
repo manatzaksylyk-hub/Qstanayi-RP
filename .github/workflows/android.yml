@@ -78,7 +78,7 @@ jobs:
           package/name="Qstanayi RP"
           version/code=1
           version/name="1.0"
-          keystore/debug="$HOME/.android/debug.keystore"
+          keystore/debug="/github/home/.android/debug.keystore"
           keystore/debug_user="androiddebugkey"
           keystore/debug_password="android"
           EOF
