@@ -80,7 +80,7 @@ jobs:
         run: godot --headless --editor --path . --quit
 
       - name: Build Android APK
-        run: godot --headless --path . --export-debug Android build/Qstanayi-RP.apk
+        run: godot --verbose --headless --path . --export-debug Android build/Qstanayi-RP.apk
 
       - name: Verify APK
         run: |
