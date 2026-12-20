@@ -2,6 +2,7 @@ extends Node3D
 
 func _ready() -> void:
     _make_city()
+    _make_street_details()
     _make_lighting()
     _make_people()
     _make_vehicle(Vector3(9, 0, -7), Color(0.025, 0.045, 0.09), "BMW")
@@ -90,6 +91,64 @@ func _make_city() -> void:
         var tz := 26.0 + float(t / 4) * 13.0
         _box(self, "Park tree trunk %d" % t, Vector3(tx, 0, tz), Vector3(0.7, 3.0, 0.7), Color(0.28, 0.17, 0.1))
         _box(self, "Park tree crown %d" % t, Vector3(tx, 3.0, tz), Vector3(3.2, 3.2, 3.2), Color(0.1, 0.31, 0.15))
+
+
+func _make_street_details() -> void:
+    # Raised sidewalks beside the main roads.
+    for side in [-1.0, 1.0]:
+        _box(self, "Sidewalk_Main_%s" % side, Vector3(side * 9.2, 0.12, 0), Vector3(4.2, 0.24, 240), Color(0.58, 0.57, 0.53))
+        _box(self, "Sidewalk_Cross_%s" % side, Vector3(0, 0.12, side * 8.8), Vector3(240, 0.24, 3.6), Color(0.58, 0.57, 0.53))
+    # Zebra crossings at the central intersection.
+    for n in range(7):
+        var offset := float(n) * 1.55 - 4.65
+        _box(self, "Crosswalk_N_%d" % n, Vector3(offset, 0.065, -8.0), Vector3(0.85, 0.035, 3.2), Color(0.92, 0.92, 0.87))
+        _box(self, "Crosswalk_S_%d" % n, Vector3(offset, 0.065, 8.0), Vector3(0.85, 0.035, 3.2), Color(0.92, 0.92, 0.87))
+        _box(self, "Crosswalk_E_%d" % n, Vector3(8.1, 0.065, offset), Vector3(3.2, 0.035, 0.85), Color(0.92, 0.92, 0.87))
+        _box(self, "Crosswalk_W_%d" % n, Vector3(-8.1, 0.065, offset), Vector3(3.2, 0.035, 0.85), Color(0.92, 0.92, 0.87))
+    # Roadside lamps with warm light heads.
+    for i in range(-5, 6):
+        var z := float(i) * 21.0
+        for side in [-1.0, 1.0]:
+            var x := side * 11.4
+            var pole := MeshInstance3D.new()
+            var pole_mesh := CylinderMesh.new()
+            pole_mesh.top_radius = 0.07
+            pole_mesh.bottom_radius = 0.11
+            pole_mesh.height = 5.2
+            pole.mesh = pole_mesh
+            pole.position = Vector3(x, 2.6, z)
+            pole.material_override = _material(Color(0.12, 0.14, 0.17))
+            add_child(pole)
+            _box(self, "LampArm_%d_%s" % [i, side], Vector3(x - side * 0.48, 5.05, z), Vector3(1.0, 0.09, 0.1), Color(0.12, 0.14, 0.17))
+            var lamp := MeshInstance3D.new()
+            var lamp_mesh := SphereMesh.new()
+            lamp_mesh.radius = 0.22
+            lamp.mesh = lamp_mesh
+            lamp.position = Vector3(x - side * 0.9, 4.98, z)
+            lamp.material_override = _material(Color(1.0, 0.78, 0.43))
+            add_child(lamp)
+    # Softer trees and benches in the small city park.
+    for t in range(10):
+        var tx := -44.0 + float(t % 5) * 5.2
+        var tz := 25.0 + float(t / 5) * 12.0
+        var trunk := MeshInstance3D.new()
+        var trunk_mesh := CylinderMesh.new()
+        trunk_mesh.top_radius = 0.18
+        trunk_mesh.bottom_radius = 0.28
+        trunk_mesh.height = 2.6
+        trunk.mesh = trunk_mesh
+        trunk.position = Vector3(tx, 1.3, tz)
+        trunk.material_override = _material(Color(0.28, 0.16, 0.09))
+        add_child(trunk)
+        var crown := MeshInstance3D.new()
+        var crown_mesh := SphereMesh.new()
+        crown_mesh.radius = 1.65
+        crown.mesh = crown_mesh
+        crown.position = Vector3(tx, 3.25, tz)
+        crown.material_override = _material(Color(0.12, 0.32, 0.16))
+        add_child(crown)
+    _box(self, "Park bench seat", Vector3(-34, 0.65, 34), Vector3(3.2, 0.18, 0.65), Color(0.34, 0.2, 0.11))
+    _box(self, "Park bench back", Vector3(-34, 1.25, 34.28), Vector3(3.2, 0.9, 0.16), Color(0.34, 0.2, 0.11))
 
 func _make_building_details(x: float, z: float, width: float, height: float, bi: int, bj: int) -> void:
     var floors := int(height / 2.8)
