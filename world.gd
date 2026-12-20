@@ -498,73 +498,84 @@ func _make_vehicle(pos: Vector3, paint: Color, model_name: String) -> void:
     car.position = pos
     add_child(car)
     _vehicles.append(car)
+
     var body_mat := _material(paint)
-    var glass_mat := _material(Color(0.045, 0.085, 0.12))
-    var trim_mat := _material(Color(0.045, 0.05, 0.06))
-    var chrome_mat := _material(Color(0.55, 0.59, 0.62))
-    var lamp_mat := _material(Color(1.0, 0.91, 0.69))
+    var glass_mat := _material(Color(0.035, 0.075, 0.105))
+    var trim_mat := _material(Color(0.025, 0.03, 0.04))
+    var chrome_mat := _material(Color(0.62, 0.66, 0.69))
+    var lamp_mat := _material(Color(1.0, 0.91, 0.68))
     var tail_mat := _material(Color(0.72, 0.025, 0.018))
-    # A more readable sedan silhouette: lower body, bonnet, trunk and separate cabin.
-    _box(car, "Body", Vector3(0, 0.48, 0), Vector3(4.25, 0.62, 1.92), paint)
-    _box(car, "Front bonnet", Vector3(0, 0.78, -1.28), Vector3(1.95, 0.22, 0.78), paint)
-    _box(car, "Rear trunk", Vector3(0, 0.76, 1.38), Vector3(1.9, 0.20, 0.62), paint)
-    _box(car, "Cabin", Vector3(0, 1.08, 0.12), Vector3(2.18, 0.76, 1.52), paint)
-    _box(car, "Windshield", Vector3(0, 1.13, -0.68), Vector3(1.94, 0.48, 0.055), glass_mat)
-    _box(car, "Rear glass", Vector3(0, 1.13, 0.91), Vector3(1.92, 0.43, 0.055), glass_mat)
+    var is_elegy := model_name == "ELEGY"
+    var roof_height := 1.02 if is_elegy else 1.10
+    var cabin_length := 2.15 if is_elegy else 2.30
+
+    # Correct sedan proportions: narrow across X and long along Z.
+    _box(car, "Lower chassis", Vector3(0, 0.42, 0), Vector3(1.82, 0.42, 3.85), trim_mat)
+    _box(car, "Body", Vector3(0, 0.57, 0), Vector3(1.92, 0.58, 4.25), paint)
+    _box(car, "Front bonnet", Vector3(0, 0.82, -1.40), Vector3(1.78, 0.20, 1.05), paint)
+    _box(car, "Rear trunk", Vector3(0, 0.79, 1.48), Vector3(1.78, 0.18, 0.82), paint)
+    _box(car, "Cabin", Vector3(0, roof_height, 0.10), Vector3(1.68, 0.72, cabin_length), paint)
+    _box(car, "Windshield", Vector3(0, roof_height + 0.02, -0.99), Vector3(1.48, 0.46, 0.055), glass_mat)
+    _box(car, "Rear glass", Vector3(0, roof_height + 0.02, 1.18), Vector3(1.45, 0.42, 0.055), glass_mat)
     for side in [-1.0, 1.0]:
-        _box(car, "Side glass", Vector3(side * 1.105, 1.12, 0.10), Vector3(0.055, 0.43, 1.20), glass_mat)
-        _box(car, "Window divider", Vector3(side * 1.14, 1.12, 0.10), Vector3(0.07, 0.52, 0.075), trim_mat)
-        _box(car, "Mirror", Vector3(side * 1.25, 1.02, -0.58), Vector3(0.24, 0.16, 0.28), body_mat)
-        _box(car, "Front headlight", Vector3(side * 0.78, 0.68, -2.145), Vector3(0.58, 0.20, 0.07), lamp_mat)
-        _box(car, "Rear light", Vector3(side * 0.78, 0.68, 1.985), Vector3(0.55, 0.20, 0.07), tail_mat)
-        _box(car, "Door handle", Vector3(side * 1.17, 0.93, 0.12), Vector3(0.055, 0.07, 0.28), chrome_mat)
-        _box(car, "Side skirt", Vector3(side * 1.0, 0.31, 0.0), Vector3(0.10, 0.14, 1.35), trim_mat)
-    _box(car, "Front grille", Vector3(0, 0.55, -2.17), Vector3(0.92, 0.24, 0.06), trim_mat)
-    _box(car, "Front bumper", Vector3(0, 0.36, -2.13), Vector3(3.95, 0.18, 0.16), chrome_mat)
-    _box(car, "Rear bumper", Vector3(0, 0.36, 2.02), Vector3(3.95, 0.18, 0.16), chrome_mat)
-    for x in [-1.42, 1.42]:
-        for z in [-0.70, 0.70]:
+        _box(car, "Side glass", Vector3(side * 0.85, roof_height + 0.01, 0.10), Vector3(0.055, 0.42, 1.65), glass_mat)
+        _box(car, "Window divider", Vector3(side * 0.89, roof_height + 0.01, 0.10), Vector3(0.07, 0.52, 0.075), trim_mat)
+        _box(car, "Mirror", Vector3(side * 0.99, 0.98, -0.83), Vector3(0.22, 0.15, 0.25), body_mat)
+        _box(car, "Front headlight", Vector3(side * 0.62, 0.69, -2.145), Vector3(0.48, 0.18, 0.07), lamp_mat)
+        _box(car, "Rear light", Vector3(side * 0.62, 0.69, 2.145), Vector3(0.48, 0.18, 0.07), tail_mat)
+        _box(car, "Door handle", Vector3(side * 0.98, 0.91, 0.10), Vector3(0.055, 0.07, 0.25), chrome_mat)
+        _box(car, "Side skirt", Vector3(side * 0.94, 0.30, 0.0), Vector3(0.10, 0.13, 2.65), trim_mat)
+    _box(car, "Front grille", Vector3(0, 0.56, -2.17), Vector3(0.78, 0.22, 0.06), trim_mat)
+    _box(car, "Front bumper", Vector3(0, 0.35, -2.15), Vector3(1.88, 0.18, 0.16), chrome_mat)
+    _box(car, "Rear bumper", Vector3(0, 0.35, 2.15), Vector3(1.88, 0.18, 0.16), chrome_mat)
+    if is_elegy:
+        _box(car, "Sport spoiler", Vector3(0, 1.17, 1.92), Vector3(1.72, 0.09, 0.20), trim_mat)
+        for side in [-1.0, 1.0]:
+            _box(car, "Spoiler support", Vector3(side * 0.52, 1.08, 1.82), Vector3(0.08, 0.18, 0.10), trim_mat)
+
+    for x in [-0.99, 0.99]:
+        for z in [-1.36, 1.36]:
             var tire := MeshInstance3D.new()
             var tire_mesh := CylinderMesh.new()
-            tire_mesh.top_radius = 0.39
-            tire_mesh.bottom_radius = 0.39
-            tire_mesh.height = 0.28
+            tire_mesh.top_radius = 0.36
+            tire_mesh.bottom_radius = 0.36
+            tire_mesh.height = 0.25
             tire.mesh = tire_mesh
             tire.rotation_degrees.z = 90
-            tire.position = Vector3(x, 0.40, z)
+            tire.position = Vector3(x, 0.39, z)
             tire.material_override = trim_mat
             car.add_child(tire)
             var rim := MeshInstance3D.new()
             var rim_mesh := CylinderMesh.new()
-            rim_mesh.top_radius = 0.23
-            rim_mesh.bottom_radius = 0.23
-            rim_mesh.height = 0.30
+            rim_mesh.top_radius = 0.22
+            rim_mesh.bottom_radius = 0.22
+            rim_mesh.height = 0.27
             rim.mesh = rim_mesh
             rim.rotation_degrees.z = 90
-            rim.position = Vector3(x * 1.01, 0.40, z)
+            rim.position = Vector3(x * 1.01, 0.39, z)
             rim.material_override = chrome_mat
             car.add_child(rim)
             var hub := MeshInstance3D.new()
             var hub_mesh := CylinderMesh.new()
-            hub_mesh.top_radius = 0.075
-            hub_mesh.bottom_radius = 0.075
-            hub_mesh.height = 0.32
+            hub_mesh.top_radius = 0.07
+            hub_mesh.bottom_radius = 0.07
+            hub_mesh.height = 0.29
             hub.mesh = hub_mesh
             hub.rotation_degrees.z = 90
-            hub.position = Vector3(x * 1.02, 0.40, z)
+            hub.position = Vector3(x * 1.02, 0.39, z)
             hub.material_override = trim_mat
             car.add_child(hub)
+
     var plate := Label3D.new()
-    var plate_code := "COB" if model_name == "Chevrolet Cobalt" else ("ELG" if model_name == "ELEGY" else ("BMW" if model_name == "BMW" else "RP"))
+    var plate_code := "COB" if model_name == "Chevrolet Cobalt" else ("ELG" if is_elegy else ("BMW" if model_name == "BMW" else "RP"))
     plate.text = "KZ 777 " + plate_code
     plate.position = Vector3(0, 0.53, -2.22)
     plate.font_size = 20
     plate.pixel_size = 0.004
-    plate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     plate.modulate = Color.WHITE
     car.add_child(plate)
-    # Vehicle-specific handling is consumed by player.gd while driving.
-    if model_name == "ELEGY":
+
+    if is_elegy:
         car.set_meta("handling_mass", 1350.0)
         car.set_meta("handling_turn_mass", 2800.0)
         car.set_meta("handling_drag", 2.4)
