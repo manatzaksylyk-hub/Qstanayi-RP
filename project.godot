@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="Qstanayi RP"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/description="Qstanayi RP - mobile 3D roleplay prototype"
 
