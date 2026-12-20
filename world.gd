@@ -756,72 +756,108 @@ func _toggle_menu() -> void:
 
 func _make_hud() -> void:
     var layer := CanvasLayer.new()
+    layer.layer = 10
     add_child(layer)
 
-    _panel(layer, Vector2(18, 18), Vector2(275, 54), Color(0.025, 0.04, 0.07, 0.82))
-    _label(layer, "QSTANAYI RP  •  КОСТАНАЙ", Vector2(32, 31), 19, Color.WHITE)
+    # Compact RP minimap and location card.
+    _panel(layer, Vector2(18, 18), Vector2(190, 190), Color(0.025, 0.04, 0.07, 0.88))
+    _label(layer, "N", Vector2(103, 22), 20, Color.WHITE)
+    _panel(layer, Vector2(31, 55), Vector2(164, 118), Color(0.12, 0.17, 0.19, 0.96))
+    for i in range(4):
+        var road_x := 48.0 + float(i) * 40.0
+        var road := ColorRect.new()
+        road.position = Vector2(road_x, 58)
+        road.size = Vector2(7, 112)
+        road.color = Color(0.42, 0.46, 0.45)
+        layer.add_child(road)
+    for i in range(3):
+        var road_y := 76.0 + float(i) * 38.0
+        var road := ColorRect.new()
+        road.position = Vector2(33, road_y)
+        road.size = Vector2(160, 6)
+        road.color = Color(0.42, 0.46, 0.45)
+        layer.add_child(road)
+    _label(layer, "●", Vector2(105, 104), 25, Color(0.25, 0.9, 1.0))
+    _label(layer, "КОСТАНАЙ", Vector2(45, 175), 14, Color.WHITE)
 
-    _panel(layer, Vector2(310, 18), Vector2(500, 92), Color(0.025, 0.04, 0.07, 0.76))
-    _label(layer, "Городская жизнь начинается здесь", Vector2(328, 31), 19, Color(0.35, 0.82, 1.0))
-    _label(layer, "Чат сервера появится после подключения онлайн-сервера", Vector2(328, 61), 14, Color(0.9, 0.92, 0.96))
+    # Server chat / welcome panel.
+    _panel(layer, Vector2(226, 18), Vector2(545, 92), Color(0.025, 0.04, 0.07, 0.78))
+    _label(layer, "QSTANAYI RP  |  Добро пожаловать!", Vector2(242, 30), 19, Color(0.35, 0.82, 1.0))
+    _label(layer, "Ты находишься в Костанае. Исследуй город и найди работу.", Vector2(242, 60), 14, Color.WHITE)
+    _label(layer, "Чат: локальный режим • Онлайн-сервер ещё не подключён", Vector2(242, 83), 12, Color(0.76, 0.84, 0.9))
 
-    _panel(layer, Vector2(1000, 18), Vector2(262, 112), Color(0.025, 0.04, 0.07, 0.82))
-    var logo := TextureRect.new()
-    logo.texture = load("res://assets/qstanayi_logo.svg")
-    logo.position = Vector2(1012, 22)
-    logo.size = Vector2(238, 52)
-    logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-    logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    layer.add_child(logo)
+    # Branded account panel.
+    _panel(layer, Vector2(1000, 18), Vector2(262, 122), Color(0.025, 0.04, 0.07, 0.86))
+    if ResourceLoader.exists("res://assets/qstanayi_logo.svg"):
+        var logo := TextureRect.new()
+        logo.texture = load("res://assets/qstanayi_logo.svg")
+        logo.position = Vector2(1012, 22)
+        logo.size = Vector2(238, 52)
+        logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+        logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+        layer.add_child(logo)
+    else:
+        _label(layer, "QSTANAYI RP", Vector2(1020, 34), 24, Color(0.25, 0.82, 1.0))
     _money_label = Label.new()
     _money_label.position = Vector2(1022, 78)
     _money_label.add_theme_font_size_override("font_size", 22)
     _money_label.add_theme_color_override("font_color", Color(0.25, 1, 0.55))
     layer.add_child(_money_label)
-    _job_label = Label.new()
-    _job_label.position = Vector2(850, 690)
-    _job_label.size = Vector2(400, 25)
-    _job_label.add_theme_font_size_override("font_size", 14)
-    _job_label.add_theme_color_override("font_color", Color.WHITE)
-    layer.add_child(_job_label)
+    _label(layer, "♥ 100     БРОНЯ 100", Vector2(1022, 108), 14, Color.WHITE)
     _refresh_economy_hud()
-    _label(layer, "♥ 100     БРОНЯ 100", Vector2(1022, 105), 14, Color.WHITE)
 
-    var menu_button := Button.new()
-    menu_button.text = "☰  МЕНЮ"
-    menu_button.position = Vector2(20, 390)
-    menu_button.size = Vector2(190, 54)
-    layer.add_child(menu_button)
-    menu_button.pressed.connect(_toggle_menu)
+    # Left-side RP menu.
+    var menu_items := [
+        ["☰  МЕНЮ", "Открыто меню игрока."],
+        ["🛒  МАГАЗИН", "Магазин будет расширен в следующем обновлении."],
+        ["🚘  ТРАНСПОРТ", "Подойди к автомобилю, чтобы сесть за руль."],
+        ["💼  РАБОТА", "Работа такси доступна возле жёлтого офиса."],
+        ["⚙  НАСТРОЙКИ", "Настройки графики и управления добавим отдельно."]
+    ]
+    for i in range(menu_items.size()):
+        var menu_button := Button.new()
+        menu_button.text = menu_items[i][0]
+        menu_button.position = Vector2(20, 232 + i * 62)
+        menu_button.size = Vector2(190, 52)
+        menu_button.add_theme_font_size_override("font_size", 16)
+        layer.add_child(menu_button)
+        if i == 0:
+            menu_button.pressed.connect(_toggle_menu)
+        else:
+            var message: String = menu_items[i][1]
+            menu_button.pressed.connect(func(): _show_toast(message))
 
-    var car_button := Button.new()
-    car_button.text = "🚗  МАШИНА"
-    car_button.position = Vector2(1080, 570)
-    car_button.size = Vector2(170, 58)
-    layer.add_child(car_button)
-    car_button.pressed.connect(func(): _menu_action("Автосалон и управление авто скоро будут доступны."))
+    var action_button := Button.new()
+    action_button.text = "👊  ДЕЙСТВИЕ"
+    action_button.position = Vector2(1080, 570)
+    action_button.size = Vector2(170, 58)
+    action_button.add_theme_font_size_override("font_size", 17)
+    layer.add_child(action_button)
+    action_button.pressed.connect(func(): _show_toast("Персонаж готов к действию."))
 
     _interaction_button = Button.new()
     _interaction_button.text = "ВЗАИМОДЕЙСТВИЕ"
-    _interaction_button.position = Vector2(870, 625)
-    _interaction_button.size = Vector2(360, 58)
+    _interaction_button.position = Vector2(850, 625)
+    _interaction_button.size = Vector2(400, 58)
     _interaction_button.visible = false
     _interaction_button.add_theme_font_size_override("font_size", 19)
     layer.add_child(_interaction_button)
     _interaction_button.pressed.connect(_interact_with_service)
 
-    var promo_button := Button.new()
-    promo_button.text = "🎁  ПРОМОКОД"
-    promo_button.position = Vector2(20, 452)
-    promo_button.size = Vector2(190, 50)
-    layer.add_child(promo_button)
-    promo_button.pressed.connect(func(): _menu_action("Промокоды появятся после запуска серверной части."))
+    _panel(layer, Vector2(20, 625), Vector2(210, 54), Color(0.025, 0.04, 0.07, 0.82))
+    _label(layer, "📍  Костанай", Vector2(34, 632), 16, Color.WHITE)
+    _label(layer, "☀  Ясно • День", Vector2(34, 653), 14, Color(1.0, 0.82, 0.35))
 
-    _panel(layer, Vector2(20, 625), Vector2(210, 48), Color(0.025, 0.04, 0.07, 0.72))
-    _label(layer, "●  БЕЗОПАСНАЯ ЗОНА", Vector2(32, 637), 16, Color(0.25, 1, 0.55))
+    _job_label = Label.new()
+    _job_label.position = Vector2(820, 690)
+    _job_label.size = Vector2(430, 25)
+    _job_label.add_theme_font_size_override("font_size", 14)
+    _job_label.add_theme_color_override("font_color", Color.WHITE)
+    layer.add_child(_job_label)
+    _refresh_economy_hud()
 
     _toast_label = Label.new()
-    _toast_label.position = Vector2(390, 650)
+    _toast_label.position = Vector2(340, 650)
     _toast_label.size = Vector2(500, 42)
     _toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     _toast_label.add_theme_font_size_override("font_size", 17)
@@ -837,23 +873,21 @@ func _make_hud() -> void:
     title.add_theme_font_size_override("font_size", 27)
     title.add_theme_color_override("font_color", Color(0.35, 0.82, 1.0))
     _menu_panel.add_child(title)
-
-    var menu_items := [
-        ["ПЕРСОНАЖ", "Профиль персонажа: система регистрации ещё разрабатывается."],
+    var menu_options := [
+        ["ПЕРСОНАЖ", "Профиль персонажа: локальный прототип."],
         ["ИНВЕНТАРЬ", "Инвентарь будет подключён к сохранению игрока."],
-        ["РАБОТА", "Доступные работы появятся в следующем обновлении."],
-        ["ТРАНСПОРТ", "Автосалон и гараж находятся в разработке."],
-        ["НАСТРОЙКИ", "Настройки управления и графики будут добавлены отдельно."]
+        ["РАБОТА", "Работа такси доступна возле городского офиса."],
+        ["ТРАНСПОРТ", "Подойди к машине и нажми кнопку взаимодействия."],
+        ["НАСТРОЙКИ", "Настройки графики и управления будут добавлены отдельно."]
     ]
-    for i in range(menu_items.size()):
+    for i in range(menu_options.size()):
         var item_button := Button.new()
-        item_button.text = menu_items[i][0]
+        item_button.text = menu_options[i][0]
         item_button.position = Vector2(28, 72 + i * 61)
         item_button.size = Vector2(440, 48)
         _menu_panel.add_child(item_button)
-        var message: String = menu_items[i][1]
+        var message: String = menu_options[i][1]
         item_button.pressed.connect(func(): _menu_action(message))
-
     var close_button := Button.new()
     close_button.text = "ЗАКРЫТЬ"
     close_button.position = Vector2(28, 380)
