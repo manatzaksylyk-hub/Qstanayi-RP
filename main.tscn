@@ -18,6 +18,8 @@ script = ExtResource("2")
 shape = SubResource("PlayerShape")
 
 [node name="Camera3D" type="Camera3D" parent="Player"]
-position = Vector3(0, 4.2, 7.2)
-rotation_degrees = Vector3(-25, 0, 0)
+position = Vector3(0, 10.5, 16.0)
+rotation_degrees = Vector3(-32, 0, 0)
+fov = 72.0
+far = 500.0
 current = true
