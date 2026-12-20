@@ -494,109 +494,76 @@ func _make_humanoid(parent: Node3D, pos: Vector3, outfit: Color, moving := false
 
 func _make_vehicle(pos: Vector3, paint: Color, model_name: String) -> void:
     var car := Node3D.new()
+    car.name = model_name.replace(" ", "_")
     car.position = pos
     add_child(car)
     _vehicles.append(car)
     var body_mat := _material(paint)
-    var glass_mat := _material(Color(0.055, 0.12, 0.17))
-    var chrome_mat := _material(Color(0.48, 0.52, 0.56))
-    # Rounded sedan silhouette: sculpted body, raised cabin, bumpers and glass.
-    var body := MeshInstance3D.new()
-    var body_mesh := SphereMesh.new()
-    body_mesh.radius = 1.0
-    body_mesh.height = 1.0
-    body.mesh = body_mesh
-    body.scale = Vector3(2.12, 0.43, 1.0)
-    body.position.y = 0.68
-    body.material_override = body_mat
-    car.add_child(body)
-    var hood := MeshInstance3D.new()
-    var hood_mesh := BoxMesh.new()
-    hood_mesh.size = Vector3(1.85, 0.22, 0.78)
-    hood.mesh = hood_mesh
-    hood.position = Vector3(0, 0.78, -1.28)
-    hood.material_override = body_mat
-    car.add_child(hood)
-    var cabin := MeshInstance3D.new()
-    var cabin_mesh := SphereMesh.new()
-    cabin_mesh.radius = 1.0
-    cabin_mesh.height = 1.0
-    cabin.mesh = cabin_mesh
-    cabin.scale = Vector3(1.12, 0.48, 0.76)
-    cabin.position = Vector3(0, 1.12, 0.12)
-    cabin.material_override = body_mat
-    car.add_child(cabin)
-    var windshield := MeshInstance3D.new()
-    var wind_mesh := BoxMesh.new()
-    wind_mesh.size = Vector3(1.7, 0.48, 0.055)
-    windshield.mesh = wind_mesh
-    windshield.position = Vector3(0, 1.14, -0.62)
-    windshield.rotation.x = deg_to_rad(-18)
-    windshield.material_override = glass_mat
-    car.add_child(windshield)
-    var rear_glass := MeshInstance3D.new()
-    var rear_mesh := BoxMesh.new()
-    rear_mesh.size = Vector3(1.68, 0.42, 0.055)
-    rear_glass.mesh = rear_mesh
-    rear_glass.position = Vector3(0, 1.14, 0.83)
-    rear_glass.rotation.x = deg_to_rad(18)
-    rear_glass.material_override = glass_mat
-    car.add_child(rear_glass)
+    var glass_mat := _material(Color(0.045, 0.085, 0.12))
+    var trim_mat := _material(Color(0.045, 0.05, 0.06))
+    var chrome_mat := _material(Color(0.55, 0.59, 0.62))
+    var lamp_mat := _material(Color(1.0, 0.91, 0.69))
+    var tail_mat := _material(Color(0.72, 0.025, 0.018))
+    # A more readable sedan silhouette: lower body, bonnet, trunk and separate cabin.
+    _box(car, "Body", Vector3(0, 0.48, 0), Vector3(4.25, 0.62, 1.92), paint)
+    _box(car, "Front bonnet", Vector3(0, 0.78, -1.28), Vector3(1.95, 0.22, 0.78), paint)
+    _box(car, "Rear trunk", Vector3(0, 0.76, 1.38), Vector3(1.9, 0.20, 0.62), paint)
+    _box(car, "Cabin", Vector3(0, 1.08, 0.12), Vector3(2.18, 0.76, 1.52), paint)
+    _box(car, "Windshield", Vector3(0, 1.13, -0.68), Vector3(1.94, 0.48, 0.055), glass_mat)
+    _box(car, "Rear glass", Vector3(0, 1.13, 0.91), Vector3(1.92, 0.43, 0.055), glass_mat)
     for side in [-1.0, 1.0]:
-        var side_glass := MeshInstance3D.new()
-        var side_mesh := BoxMesh.new()
-        side_mesh.size = Vector3(0.055, 0.42, 1.12)
-        side_glass.mesh = side_mesh
-        side_glass.position = Vector3(side * 0.93, 1.14, 0.08)
-        side_glass.material_override = glass_mat
-        car.add_child(side_glass)
-        var mirror := MeshInstance3D.new()
-        var mirror_mesh := SphereMesh.new()
-        mirror_mesh.radius = 0.12
-        mirror.mesh = mirror_mesh
-        mirror.scale = Vector3(1.3, 0.75, 0.8)
-        mirror.position = Vector3(side * 1.12, 1.0, -0.55)
-        mirror.material_override = body_mat
-        car.add_child(mirror)
-        var headlight := MeshInstance3D.new()
-        var lamp := BoxMesh.new()
-        lamp.size = Vector3(0.52, 0.17, 0.08)
-        headlight.mesh = lamp
-        headlight.position = Vector3(side * 0.68, 0.72, -1.98)
-        headlight.material_override = _material(Color(1.0, 0.91, 0.68))
-        car.add_child(headlight)
-        var tail := MeshInstance3D.new()
-        var tail_mesh := BoxMesh.new()
-        tail_mesh.size = Vector3(0.48, 0.16, 0.08)
-        tail.mesh = tail_mesh
-        tail.position = Vector3(side * 0.72, 0.72, 1.0)
-        tail.material_override = _material(Color(0.72, 0.025, 0.018))
-        car.add_child(tail)
-    for x in [-1.4, 1.4]:
-        for z in [-0.68, 0.68]:
+        _box(car, "Side glass", Vector3(side * 1.105, 1.12, 0.10), Vector3(0.055, 0.43, 1.20), glass_mat)
+        _box(car, "Window divider", Vector3(side * 1.14, 1.12, 0.10), Vector3(0.07, 0.52, 0.075), trim_mat)
+        _box(car, "Mirror", Vector3(side * 1.25, 1.02, -0.58), Vector3(0.24, 0.16, 0.28), body_mat)
+        _box(car, "Front headlight", Vector3(side * 0.78, 0.68, -2.145), Vector3(0.58, 0.20, 0.07), lamp_mat)
+        _box(car, "Rear light", Vector3(side * 0.78, 0.68, 1.985), Vector3(0.55, 0.20, 0.07), tail_mat)
+        _box(car, "Door handle", Vector3(side * 1.17, 0.93, 0.12), Vector3(0.055, 0.07, 0.28), chrome_mat)
+        _box(car, "Side skirt", Vector3(side * 1.0, 0.31, 0.0), Vector3(0.10, 0.14, 1.35), trim_mat)
+    _box(car, "Front grille", Vector3(0, 0.55, -2.17), Vector3(0.92, 0.24, 0.06), trim_mat)
+    _box(car, "Front bumper", Vector3(0, 0.36, -2.13), Vector3(3.95, 0.18, 0.16), chrome_mat)
+    _box(car, "Rear bumper", Vector3(0, 0.36, 2.02), Vector3(3.95, 0.18, 0.16), chrome_mat)
+    for x in [-1.42, 1.42]:
+        for z in [-0.70, 0.70]:
             var tire := MeshInstance3D.new()
             var tire_mesh := CylinderMesh.new()
-            tire_mesh.top_radius = 0.37
-            tire_mesh.bottom_radius = 0.37
-            tire_mesh.height = 0.25
+            tire_mesh.top_radius = 0.39
+            tire_mesh.bottom_radius = 0.39
+            tire_mesh.height = 0.28
             tire.mesh = tire_mesh
             tire.rotation_degrees.z = 90
-            tire.position = Vector3(x, 0.42, z)
-            tire.material_override = _material(Color(0.018, 0.02, 0.025))
+            tire.position = Vector3(x, 0.40, z)
+            tire.material_override = trim_mat
             car.add_child(tire)
             var rim := MeshInstance3D.new()
             var rim_mesh := CylinderMesh.new()
-            rim_mesh.top_radius = 0.2
-            rim_mesh.bottom_radius = 0.2
-            rim_mesh.height = 0.26
+            rim_mesh.top_radius = 0.23
+            rim_mesh.bottom_radius = 0.23
+            rim_mesh.height = 0.30
             rim.mesh = rim_mesh
             rim.rotation_degrees.z = 90
-            rim.position = Vector3(x * 1.01, 0.42, z)
+            rim.position = Vector3(x * 1.01, 0.40, z)
             rim.material_override = chrome_mat
             car.add_child(rim)
+            var hub := MeshInstance3D.new()
+            var hub_mesh := CylinderMesh.new()
+            hub_mesh.top_radius = 0.075
+            hub_mesh.bottom_radius = 0.075
+            hub_mesh.height = 0.32
+            hub.mesh = hub_mesh
+            hub.rotation_degrees.z = 90
+            hub.position = Vector3(x * 1.02, 0.40, z)
+            hub.material_override = trim_mat
+            car.add_child(hub)
     var plate := Label3D.new()
     var plate_code := "COB" if model_name == "Chevrolet Cobalt" else ("ELG" if model_name == "ELEGY" else ("BMW" if model_name == "BMW" else "RP"))
     plate.text = "KZ 777 " + plate_code
+    plate.position = Vector3(0, 0.53, -2.22)
+    plate.font_size = 20
+    plate.pixel_size = 0.004
+    plate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    plate.modulate = Color.WHITE
+    car.add_child(plate)
+    # Vehicle-specific handling is consumed by player.gd while driving.
     if model_name == "ELEGY":
         car.set_meta("handling_mass", 1350.0)
         car.set_meta("handling_turn_mass", 2800.0)
@@ -604,12 +571,20 @@ func _make_vehicle(pos: Vector3, paint: Color, model_name: String) -> void:
         car.set_meta("handling_accel", 3500.0)
         car.set_meta("handling_grip", 0.7)
         car.set_meta("handling_brake", 0.8)
-    plate.position = Vector3(0, 0.52, -2.02)
-    plate.font_size = 20
-    plate.pixel_size = 0.004
-    plate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-    plate.modulate = Color.WHITE
-    car.add_child(plate)
+    elif model_name == "Chevrolet Cobalt":
+        car.set_meta("handling_mass", 1200.0)
+        car.set_meta("handling_turn_mass", 2300.0)
+        car.set_meta("handling_drag", 2.1)
+        car.set_meta("handling_accel", 2900.0)
+        car.set_meta("handling_grip", 0.82)
+        car.set_meta("handling_brake", 0.78)
+    else:
+        car.set_meta("handling_mass", 1450.0)
+        car.set_meta("handling_turn_mass", 3000.0)
+        car.set_meta("handling_drag", 2.6)
+        car.set_meta("handling_accel", 2600.0)
+        car.set_meta("handling_grip", 0.76)
+        car.set_meta("handling_brake", 0.72)
 
 func _make_lighting() -> void:
     var env := WorldEnvironment.new()
