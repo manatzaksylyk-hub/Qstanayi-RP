@@ -7,10 +7,6 @@
 radius = 0.42
 height = 1.8
 
-[sub_resource type="CapsuleMesh" id="PlayerMesh"]
-radius = 0.42
-height = 1.8
-
 [node name="QstanayiRP" type="Node3D"]
 script = ExtResource("1")
 
