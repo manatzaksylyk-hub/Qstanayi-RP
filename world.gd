@@ -1,5 +1,47 @@
 extends Node3D
 
+
+var _interaction_button: Button
+var _nearby_service := ""
+
+func _process(_delta: float) -> void:
+    var player := get_node_or_null("Player") as Node3D
+    if player == null or _interaction_button == null:
+        return
+    var services := [
+        {"id": "hospital", "pos": Vector3(66, 0, -48), "title": "БОЛЬНИЦА", "hint": "Нажми, чтобы обратиться в больницу"},
+        {"id": "police", "pos": Vector3(-66, 0, -45), "title": "ПОЛИЦИЯ", "hint": "Нажми, чтобы устроиться в полицию"},
+        {"id": "fuel", "pos": Vector3(66, 0, 43), "title": "АЗС", "hint": "Нажми, чтобы заправить автомобиль"},
+        {"id": "taxi", "pos": Vector3(-66, 0, 47), "title": "ТАКСИ", "hint": "Нажми, чтобы начать работу в такси"}
+    ]
+    var closest := 9999.0
+    _nearby_service = ""
+    for service in services:
+        var distance := Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(service.pos.x, service.pos.z))
+        if distance < closest:
+            closest = distance
+            _nearby_service = service.id
+    _interaction_button.visible = closest < 7.5
+    if _interaction_button.visible:
+        match _nearby_service:
+            "hospital": _interaction_button.text = "✚  БОЛЬНИЦА"
+            "police": _interaction_button.text = "★  УСТРОИТЬСЯ В ПОЛИЦИЮ"
+            "fuel": _interaction_button.text = "⛽  ЗАПРАВИТЬСЯ"
+            "taxi": _interaction_button.text = "🚕  РАБОТА В ТАКСИ"
+
+func _interact_with_service() -> void:
+    match _nearby_service:
+        "hospital":
+            _show_toast("Больница: врачебная помощь будет доступна здесь.")
+        "police":
+            _show_toast("Полиция: ты подал заявку на службу. Система рангов в разработке.")
+        "fuel":
+            _show_toast("АЗС: подъедь на машине к колонке для заправки.")
+        "taxi":
+            _show_toast("Такси: смена началась! Заказы появятся после создания системы NPC.")
+        _:
+            _show_toast("Подойди ближе к городской службе.")
+
 func _ready() -> void:
     _make_city()
     _make_kostanay_landmarks()
@@ -551,6 +593,15 @@ func _make_hud() -> void:
     car_button.size = Vector2(170, 58)
     layer.add_child(car_button)
     car_button.pressed.connect(func(): _menu_action("Автосалон и управление авто скоро будут доступны."))
+
+    _interaction_button = Button.new()
+    _interaction_button.text = "ВЗАИМОДЕЙСТВИЕ"
+    _interaction_button.position = Vector2(870, 625)
+    _interaction_button.size = Vector2(360, 58)
+    _interaction_button.visible = false
+    _interaction_button.add_theme_font_size_override("font_size", 19)
+    layer.add_child(_interaction_button)
+    _interaction_button.pressed.connect(_interact_with_service)
 
     var promo_button := Button.new()
     promo_button.text = "🎁  ПРОМОКОД"
