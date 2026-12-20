@@ -78,6 +78,7 @@ func _make_city() -> void:
             var tint := Color(shade, shade * 0.91, shade * 0.8)
             _box(self, "Building_%d_%d" % [i, j], Vector3(x, 0, z), Vector3(width, height, 12), tint, true)
             _box(self, "Roof_%d_%d" % [i, j], Vector3(x, height, z), Vector3(width + 0.5, 0.5, 12.5), Color(0.22, 0.25, 0.29))
+            _make_building_details(x, z, width, height, i, j)
 
     _box(self, "Kostanay landmark base", Vector3(-23, 0, -24), Vector3(18, 0.7, 11), Color(0.72, 0.72, 0.66))
     _box(self, "Kostanay landmark tower", Vector3(-23, 0.7, -24), Vector3(2.5, 15, 2.5), Color(0.78, 0.79, 0.77))
@@ -89,6 +90,25 @@ func _make_city() -> void:
         var tz := 26.0 + float(t / 4) * 13.0
         _box(self, "Park tree trunk %d" % t, Vector3(tx, 0, tz), Vector3(0.7, 3.0, 0.7), Color(0.28, 0.17, 0.1))
         _box(self, "Park tree crown %d" % t, Vector3(tx, 3.0, tz), Vector3(3.2, 3.2, 3.2), Color(0.1, 0.31, 0.15))
+
+func _make_building_details(x: float, z: float, width: float, height: float, bi: int, bj: int) -> void:
+    var floors := int(height / 2.8)
+    var cols := int(width / 2.4)
+    var glass := Color(0.12, 0.25, 0.34)
+    var frame := Color(0.82, 0.79, 0.7)
+    for floor_index in range(floors):
+        for col in range(cols):
+            var wx := x - width * 0.5 + 1.5 + float(col) * 2.4
+            var wy := 1.8 + float(floor_index) * 2.65
+            _box(self, "Window_%d_%d_%d_%d" % [bi, bj, floor_index, col], Vector3(wx, wy, z - 6.08), Vector3(1.25, 1.25, 0.12), glass)
+            _box(self, "WindowFrame_%d_%d_%d_%d" % [bi, bj, floor_index, col], Vector3(wx, wy + 0.72, z - 6.13), Vector3(1.48, 0.09, 0.1), frame)
+            _box(self, "BackWindow_%d_%d_%d_%d" % [bi, bj, floor_index, col], Vector3(wx, wy, z + 6.08), Vector3(1.25, 1.25, 0.12), glass)
+            if floor_index > 0 and (col + bi + bj) % 2 == 0:
+                _box(self, "BalconyFloor_%d_%d_%d_%d" % [bi, bj, floor_index, col], Vector3(wx, wy - 0.85, z - 6.65), Vector3(1.75, 0.12, 1.0), Color(0.66, 0.65, 0.6))
+                _box(self, "BalconyRail_%d_%d_%d_%d" % [bi, bj, floor_index, col], Vector3(wx, wy - 0.35, z - 7.08), Vector3(1.7, 0.65, 0.08), Color(0.28, 0.3, 0.32))
+    _box(self, "ShopGlass_%d_%d" % [bi, bj], Vector3(x, 1.15, z - 6.12), Vector3(width * 0.62, 2.1, 0.14), Color(0.16, 0.28, 0.34))
+    _box(self, "EntranceDoor_%d_%d" % [bi, bj], Vector3(x + width * 0.34, 1.05, z - 6.22), Vector3(1.05, 2.0, 0.12), Color(0.25, 0.34, 0.38))
+    _box(self, "ShopCanopy_%d_%d" % [bi, bj], Vector3(x, 2.35, z - 6.55), Vector3(width * 0.75, 0.18, 0.9), Color(0.17, 0.29, 0.42))
 
 func _make_people() -> void:
     var positions := [Vector3(-7, 0.9, -5), Vector3(-12, 0.9, -9), Vector3(16, 0.9, 7)]
