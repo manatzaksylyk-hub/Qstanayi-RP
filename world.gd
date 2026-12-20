@@ -54,7 +54,18 @@ func _interact_with_service() -> void:
         "fuel":
             _show_toast("АЗС: подъедь на машине к колонке для заправки.")
         "taxi":
-            _show_toast("Такси: смена началась! Заказы появятся после создания системы NPC.")
+            _taxi_shift = not _taxi_shift
+            _shift_clock = 0.0
+            _refresh_economy_hud()
+            _show_toast("Смена такси началась. Заказы и оплата каждые 20 секунд." if _taxi_shift else "Смена такси завершена.")
+        "dealer":
+            if _money >= 850000:
+                _money -= 850000
+                _make_vehicle(Vector3(4, 0, 63), Color(0.78, 0.8, 0.84), "Chevrolet Cobalt")
+                _refresh_economy_hud()
+                _show_toast("Chevrolet Cobalt куплен за 850 000 ₸!")
+            else:
+                _show_toast("Недостаточно денег. Нужно 850 000 ₸.")
         _:
             _show_toast("Подойди ближе к городской службе.")
 
