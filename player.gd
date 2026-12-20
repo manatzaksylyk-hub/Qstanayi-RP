@@ -217,8 +217,21 @@ func _physics_process(delta: float) -> void:
         if running:
             throttle = maxf(throttle, 1.0)
         throttle = clampf(throttle, -1.0, 1.0)
-        _vehicle_speed = move_toward(_vehicle_speed, throttle * 22.0, (32.0 if absf(throttle) > 0.05 else 18.0) * delta)
-        _vehicle_yaw -= steer * clampf(absf(_vehicle_speed) / 12.0, 0.2, 1.0) * 1.8 * delta
+        var car := _active_vehicle
+        var accel_value: float = float(car.get_meta("handling_accel", 2900.0))
+        var drag_value: float = float(car.get_meta("handling_drag", 2.2))
+        var grip_value: float = float(car.get_meta("handling_grip", 0.8))
+        var brake_value: float = float(car.get_meta("handling_brake", 0.75))
+        var max_speed := clampf(25.0 + accel_value / 250.0, 28.0, 42.0)
+        var acceleration := clampf(accel_value / 115.0, 18.0, 34.0)
+        if absf(throttle) > 0.05:
+            var target_speed := throttle * max_speed
+            var rate := acceleration if signf(target_speed) == signf(_vehicle_speed) or absf(_vehicle_speed) < 0.5 else 24.0 * brake_value
+            _vehicle_speed = move_toward(_vehicle_speed, target_speed, rate * delta)
+        else:
+            _vehicle_speed = move_toward(_vehicle_speed, 0.0, (drag_value * 2.0 + 3.0) * delta)
+        var speed_factor := clampf(absf(_vehicle_speed) / 12.0, 0.0, 1.0)
+        _vehicle_yaw -= steer * speed_factor * lerpf(0.65, 1.9, grip_value) * delta
         _active_vehicle.rotation.y = _vehicle_yaw
         var forward := -_active_vehicle.global_transform.basis.z
         _active_vehicle.global_position += forward * _vehicle_speed * delta
