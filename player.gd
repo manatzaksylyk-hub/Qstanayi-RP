@@ -190,12 +190,28 @@ func _move_stick(value: Vector2) -> void:
         _stick.position = joystick_center + value * 42.0 - _stick.size * 0.5
 
 func _physics_process(delta: float) -> void:
+    if _driving and _active_vehicle != null:
+        var steer := joystick.x + Input.get_action_strength("ui_right") - Input.get_action_strength("ui_left")
+        var throttle := joystick.y + Input.get_action_strength("ui_down") - Input.get_action_strength("ui_up")
+        if running:
+            throttle = maxf(throttle, 1.0)
+        throttle = clampf(throttle, -1.0, 1.0)
+        _vehicle_speed = move_toward(_vehicle_speed, throttle * 22.0, (32.0 if absf(throttle) > 0.05 else 18.0) * delta)
+        _vehicle_yaw -= steer * clampf(absf(_vehicle_speed) / 12.0, 0.2, 1.0) * 1.8 * delta
+        _active_vehicle.rotation.y = _vehicle_yaw
+        var forward := -_active_vehicle.global_transform.basis.z
+        _active_vehicle.global_position += forward * _vehicle_speed * delta
+        global_position = _active_vehicle.global_position
+        if _camera != null:
+            _camera.position = Vector3(0, 5.0, 9.5)
+            _camera.rotation_degrees = Vector3(-24, 0, 0)
+        return
+
     var input_dir := joystick
     input_dir.x += Input.get_action_strength("ui_right") - Input.get_action_strength("ui_left")
     input_dir.y += Input.get_action_strength("ui_down") - Input.get_action_strength("ui_up")
     input_dir = input_dir.limit_length(1.0)
     var direction := Vector3(input_dir.x, 0.0, input_dir.y).normalized()
-
     var current_speed := run_speed if running or Input.is_key_pressed(KEY_SHIFT) else walk_speed
     velocity.x = direction.x * current_speed
     velocity.z = direction.z * current_speed
@@ -203,7 +219,6 @@ func _physics_process(delta: float) -> void:
         velocity.y -= gravity * delta
     else:
         velocity.y = 0.0
-
     var moving := direction.length() > 0.05
     if moving:
         rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), delta * 9.0)
