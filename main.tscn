@@ -25,6 +25,6 @@ mesh = SubResource("PlayerMesh")
 shape = SubResource("PlayerShape")
 
 [node name="Camera3D" type="Camera3D" parent="Player"]
-position = Vector3(0, 4.5, 7.5)
-rotation_degrees = Vector3(-24, 0, 0)
+position = Vector3(0, 4.2, 7.2)
+rotation_degrees = Vector3(-25, 0, 0)
 current = true
