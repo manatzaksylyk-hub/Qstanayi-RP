@@ -130,6 +130,8 @@ func _ready() -> void:
     _make_vehicle(Vector3(-16, 0, 13), Color(0.78, 0.8, 0.84), "Chevrolet Cobalt")
     _make_vehicle(Vector3(15, 0, 16), Color(0.12, 0.28, 0.58), "Chevrolet Cobalt")
     _make_vehicle(Vector3(-28, 0, -5), Color(0.72, 0.08, 0.06), "Sedan")
+    # ELEGY handling profile supplied for the QSTANAYI RP vehicle system.
+    _make_vehicle(Vector3(26, 0, -12), Color(0.10, 0.16, 0.24), "ELEGY")
     _make_hud()
 
 func _material(color: Color) -> StandardMaterial3D:
@@ -593,7 +595,15 @@ func _make_vehicle(pos: Vector3, paint: Color, model_name: String) -> void:
             rim.material_override = chrome_mat
             car.add_child(rim)
     var plate := Label3D.new()
-    plate.text = "KZ 777 " + ("COB" if model_name == "Chevrolet Cobalt" else "BMW")
+    var plate_code := "COB" if model_name == "Chevrolet Cobalt" else ("ELG" if model_name == "ELEGY" else ("BMW" if model_name == "BMW" else "RP"))
+    plate.text = "KZ 777 " + plate_code
+    if model_name == "ELEGY":
+        car.set_meta("handling_mass", 1350.0)
+        car.set_meta("handling_turn_mass", 2800.0)
+        car.set_meta("handling_drag", 2.4)
+        car.set_meta("handling_accel", 3500.0)
+        car.set_meta("handling_grip", 0.7)
+        car.set_meta("handling_brake", 0.8)
     plate.position = Vector3(0, 0.52, -2.02)
     plate.font_size = 20
     plate.pixel_size = 0.004
