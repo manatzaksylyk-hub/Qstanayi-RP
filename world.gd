@@ -9,7 +9,8 @@ var _police_member := false
 var _shift_clock := 0.0
 var _taxi_orders := 0
 var _money_label: Label
-var _job_label: Label\nvar _vehicles: Array[Node3D] = []
+var _job_label: Label
+var _vehicles: Array[Node3D] = []
 
 func _process(delta: float) -> void:
     if _taxi_shift:
@@ -24,35 +25,63 @@ func _process(delta: float) -> void:
     var player := get_node_or_null("Player") as Node3D
     if player == null or _interaction_button == null:
         return
-    var services := [
-        {"id": "hospital", "pos": Vector3(66, 0, -48), "title": "БОЛЬНИЦА", "hint": "Нажми, чтобы обратиться в больницу"},
-        {"id": "police", "pos": Vector3(-66, 0, -45), "title": "ПОЛИЦИЯ", "hint": "Нажми, чтобы устроиться в полицию"},
-        {"id": "fuel", "pos": Vector3(66, 0, 43), "title": "АЗС", "hint": "Нажми, чтобы заправить автомобиль"},
-        {"id": "taxi", "pos": Vector3(-66, 0, 47), "title": "ТАКСИ", "hint": "Нажми, чтобы начать работу в такси"},
-        {"id": "dealer", "pos": Vector3(0, 0, 58), "title": "АВТОСАЛОН", "hint": "Купить Chevrolet Cobalt"}
-    ]
     var closest := 9999.0
     _nearby_service = ""
+    var player_pos := Vector2(player.global_position.x, player.global_position.z)
+    for car in _vehicles:
+        if is_instance_valid(car):
+            var car_pos := Vector2(car.global_position.x, car.global_position.z)
+            var car_distance := player_pos.distance_to(car_pos)
+            if car_distance < closest:
+                closest = car_distance
+                _nearby_service = "vehicle"
+    var services := [
+        {"id": "hospital", "pos": Vector3(66, 0, -48)},
+        {"id": "police", "pos": Vector3(-66, 0, -45)},
+        {"id": "fuel", "pos": Vector3(66, 0, 43)},
+        {"id": "taxi", "pos": Vector3(-66, 0, 47)},
+        {"id": "dealer", "pos": Vector3(0, 0, 58)}
+    ]
     for service in services:
-        var distance := Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(service.pos.x, service.pos.z))
+        var service_pos: Vector3 = service.pos
+        var distance := player_pos.distance_to(Vector2(service_pos.x, service_pos.z))
         if distance < closest:
             closest = distance
             _nearby_service = service.id
     _interaction_button.visible = closest < 7.5
     if _interaction_button.visible:
         match _nearby_service:
-            "vehicle": _interaction_button.text = "🚗  СЕСТЬ В МАШИНУ"\n            "hospital": _interaction_button.text = "✚  БОЛЬНИЦА"
+            "vehicle": _interaction_button.text = "🚗  СЕСТЬ В МАШИНУ"
+            "hospital": _interaction_button.text = "✚  БОЛЬНИЦА"
             "police": _interaction_button.text = "★  УСТРОИТЬСЯ В ПОЛИЦИЮ"
             "fuel": _interaction_button.text = "⛽  ЗАПРАВИТЬСЯ"
             "taxi": _interaction_button.text = "🚕  РАБОТА В ТАКСИ"
             "dealer": _interaction_button.text = "🚘  КУПИТЬ CHEVROLET COBALT"
 
 func _interact_with_service() -> void:
+    if _nearby_service == "vehicle":
+        var player := get_node_or_null("Player")
+        var nearest: Node3D = null
+        var nearest_distance := 9999.0
+        if player != null:
+            for car in _vehicles:
+                if is_instance_valid(car):
+                    var d := player.global_position.distance_to(car.global_position)
+                    if d < nearest_distance:
+                        nearest_distance = d
+                        nearest = car
+        if nearest != null and player.has_method("enter_vehicle"):
+            player.enter_vehicle(nearest)
+            _interaction_button.visible = false
+            _show_toast("Ты сел в автомобиль. Джойстик — руль, БЕГ — газ, кнопка ВЫЙТИ — выход.")
+        return
     match _nearby_service:
         "hospital":
             _show_toast("Больница: врачебная помощь будет доступна здесь.")
         "police":
-            _show_toast("Полиция: ты подал заявку на службу. Система рангов в разработке.")
+            _police_member = true
+            _refresh_economy_hud()
+            _show_toast("Ты вступил в полицию. Система рангов будет добавлена позже.")
         "fuel":
             _show_toast("АЗС: подъедь на машине к колонке для заправки.")
         "taxi":
@@ -419,6 +448,7 @@ func _make_vehicle(pos: Vector3, paint: Color, model_name: String) -> void:
     var car := Node3D.new()
     car.position = pos
     add_child(car)
+    _vehicles.append(car)
     var body_mat := _material(paint)
     var glass_mat := _material(Color(0.055, 0.12, 0.17))
     var chrome_mat := _material(Color(0.48, 0.52, 0.56))
