@@ -3,6 +3,7 @@ extends Node3D
 func _ready() -> void:
     _make_city()
     _make_kostanay_landmarks()
+    _make_city_services()
     _make_street_details()
     _make_lighting()
     _make_people()
@@ -135,6 +136,46 @@ func _make_kostanay_landmarks() -> void:
         minaret.position = Vector3(31 + side * 7.5, 7.0, -31)
         minaret.material_override = _material(Color(0.84, 0.80, 0.69))
         add_child(minaret)
+
+
+func _make_city_services() -> void:
+    # Recognizable roleplay destinations around the central city.
+    _box(self, "Hospital main building", Vector3(66, 0, -57), Vector3(24, 10, 17), Color(0.78, 0.81, 0.82), true)
+    _box(self, "Hospital red entrance", Vector3(66, 0, -48.2), Vector3(8, 4.2, 0.35), Color(0.72, 0.12, 0.12))
+    _box(self, "Hospital cross vertical", Vector3(66, 6.5, -48.0), Vector3(1.1, 4.2, 0.2), Color(0.82, 0.08, 0.08))
+    _box(self, "Hospital cross horizontal", Vector3(66, 6.5, -48.0), Vector3(4.2, 1.1, 0.2), Color(0.82, 0.08, 0.08))
+    _make_location_sign("ГОРОДСКАЯ БОЛЬНИЦА", Vector3(66, 11.2, -48.0), Color(0.65, 0.08, 0.08))
+
+    _box(self, "Police department", Vector3(-66, 0, -54), Vector3(23, 8, 17), Color(0.48, 0.56, 0.64), true)
+    _box(self, "Police entrance", Vector3(-66, 0, -45.2), Vector3(7, 3.2, 0.3), Color(0.12, 0.22, 0.36))
+    _make_location_sign("ПОЛИЦИЯ • 102", Vector3(-66, 9.2, -45.0), Color(0.08, 0.19, 0.36))
+
+    _box(self, "Fuel station canopy", Vector3(66, 0, 43), Vector3(24, 0.6, 13), Color(0.12, 0.24, 0.38))
+    for pump_x in [57.0, 66.0, 75.0]:
+        _box(self, "Fuel pump", Vector3(pump_x, 0, 43), Vector3(1.5, 2.5, 1.4), Color(0.82, 0.84, 0.84), true)
+        _box(self, "Fuel pump display", Vector3(pump_x, 2.0, 42.25), Vector3(0.85, 0.55, 0.08), Color(0.06, 0.12, 0.15))
+    _make_location_sign("АЗС • QSTANAYI FUEL", Vector3(66, 5.0, 50), Color(0.12, 0.34, 0.62))
+
+    _box(self, "Taxi office", Vector3(-66, 0, 47), Vector3(18, 6, 12), Color(0.78, 0.72, 0.48), true)
+    _box(self, "Taxi roof sign", Vector3(-66, 6.5, 47), Vector3(12, 0.7, 2.0), Color(0.95, 0.72, 0.12))
+    _make_location_sign("ТАКСИ • 24/7", Vector3(-66, 7.8, 41), Color(0.72, 0.43, 0.05))
+
+func _make_location_sign(caption: String, pos: Vector3, tint: Color) -> void:
+    var board := MeshInstance3D.new()
+    var board_mesh := BoxMesh.new()
+    board_mesh.size = Vector3(17, 1.25, 0.22)
+    board.mesh = board_mesh
+    board.position = pos
+    board.material_override = _material(tint)
+    add_child(board)
+    var label := Label3D.new()
+    label.text = caption
+    label.position = pos + Vector3(0, 0, -0.16)
+    label.font_size = 32
+    label.pixel_size = 0.012
+    label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    label.modulate = Color.WHITE
+    add_child(label)
 
 func _make_street_details() -> void:
     # Raised sidewalks beside the main roads.
