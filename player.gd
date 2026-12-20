@@ -113,6 +113,7 @@ func enter_vehicle(vehicle: Node3D) -> void:
     visible = false
     if _vehicle_hint != null:
         _vehicle_hint.visible = true
+        _vehicle_hint.text = "АВТО: 0 КМ/Ч"
 
 func exit_vehicle() -> void:
     if not _driving or _active_vehicle == null:
@@ -161,6 +162,24 @@ func _build_mobile_controls() -> void:
     run_button.button_down.connect(func(): running = true)
     run_button.button_up.connect(func(): running = false)
 
+    var exit_button := Button.new()
+    exit_button.text = "ВЫЙТИ ИЗ АВТО"
+    exit_button.position = Vector2(screen_size.x - 190, screen_size.y - 215)
+    exit_button.size = Vector2(165, 54)
+    exit_button.add_theme_font_size_override("font_size", 15)
+    exit_button.visible = false
+    layer.add_child(exit_button)
+    exit_button.pressed.connect(func(): exit_vehicle())
+    _vehicle_hint = Label.new()
+    _vehicle_hint.text = "АВТО: 0 КМ/Ч"
+    _vehicle_hint.position = Vector2(screen_size.x - 245, screen_size.y - 270)
+    _vehicle_hint.add_theme_font_size_override("font_size", 18)
+    _vehicle_hint.add_theme_color_override("font_color", Color(1.0, 0.9, 0.35))
+    _vehicle_hint.visible = false
+    layer.add_child(_vehicle_hint)
+    var exit_visibility := func() -> void:
+        exit_button.visible = _driving
+
     var hint := Label.new()
     hint.text = "ДВИЖЕНИЕ"
     hint.position = Vector2(42, screen_size.y - 202)
@@ -202,6 +221,8 @@ func _physics_process(delta: float) -> void:
         var forward := -_active_vehicle.global_transform.basis.z
         _active_vehicle.global_position += forward * _vehicle_speed * delta
         global_position = _active_vehicle.global_position
+        if _vehicle_hint != null:
+            _vehicle_hint.text = "АВТО: %d КМ/Ч" % int(absf(_vehicle_speed) * 3.6)
         if _camera != null:
             _camera.position = Vector3(0, 5.0, 9.5)
             _camera.rotation_degrees = Vector3(-24, 0, 0)
