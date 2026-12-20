@@ -1,16 +1,23 @@
 extends CharacterBody3D
 
-@export var speed: float = 5.5
+@export var walk_speed: float = 5.2
+@export var run_speed: float = 8.0
 @export var gravity: float = 18.0
+
 var joystick := Vector2.ZERO
 var active_finger := -1
-var joystick_center := Vector2(112, 0)
 var screen_size := Vector2(1280, 720)
+var joystick_center := Vector2(112, 602)
+var running := false
+var _stick: Panel
+var _camera: Camera3D
 
 func _ready() -> void:
     screen_size = get_viewport().get_visible_rect().size
-    joystick_center = Vector2(118, screen_size.y - 118)
+    joystick_center = Vector2(108, screen_size.y - 108)
+    _camera = get_node_or_null("Camera3D")
     _build_player_appearance()
+    _build_mobile_controls()
 
 func _mat(color: Color) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
@@ -78,6 +85,49 @@ func _build_player_appearance() -> void:
         shoe.position = Vector3(side * 0.16, 0.08, -0.07)
         add_child(shoe)
 
+func _build_mobile_controls() -> void:
+    var layer := CanvasLayer.new()
+    layer.layer = 5
+    add_child(layer)
+
+    var base := Panel.new()
+    base.position = joystick_center - Vector2(72, 72)
+    base.size = Vector2(144, 144)
+    var base_style := StyleBoxFlat.new()
+    base_style.bg_color = Color(0.03, 0.06, 0.1, 0.34)
+    base_style.border_color = Color(0.8, 0.9, 1.0, 0.55)
+    base_style.set_border_width_all(2)
+    base_style.set_corner_radius_all(72)
+    base.add_theme_stylebox_override("panel", base_style)
+    layer.add_child(base)
+
+    _stick = Panel.new()
+    _stick.size = Vector2(58, 58)
+    _stick.position = joystick_center - Vector2(29, 29)
+    var knob_style := StyleBoxFlat.new()
+    knob_style.bg_color = Color(0.72, 0.84, 0.96, 0.68)
+    knob_style.border_color = Color(1, 1, 1, 0.8)
+    knob_style.set_border_width_all(2)
+    knob_style.set_corner_radius_all(29)
+    _stick.add_theme_stylebox_override("panel", knob_style)
+    layer.add_child(_stick)
+
+    var run_button := Button.new()
+    run_button.text = "БЕГ"
+    run_button.position = Vector2(screen_size.x - 128, screen_size.y - 118)
+    run_button.size = Vector2(100, 82)
+    run_button.add_theme_font_size_override("font_size", 20)
+    layer.add_child(run_button)
+    run_button.button_down.connect(func(): running = true)
+    run_button.button_up.connect(func(): running = false)
+
+    var hint := Label.new()
+    hint.text = "ДВИЖЕНИЕ"
+    hint.position = Vector2(42, screen_size.y - 202)
+    hint.add_theme_font_size_override("font_size", 13)
+    hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.78))
+    layer.add_child(hint)
+
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         if event.pressed and event.position.x < screen_size.x * 0.48 and event.position.y > screen_size.y * 0.48 and active_finger == -1:
@@ -86,33 +136,34 @@ func _input(event: InputEvent) -> void:
         elif not event.pressed and event.index == active_finger:
             active_finger = -1
             joystick = Vector2.ZERO
+            _move_stick(Vector2.ZERO)
     elif event is InputEventScreenDrag and event.index == active_finger:
         _update_joystick(event.position)
-    elif event is InputEventKey and event.pressed:
-        if event.keycode == KEY_W or event.keycode == KEY_UP:
-            joystick.y = -1
-        elif event.keycode == KEY_S or event.keycode == KEY_DOWN:
-            joystick.y = 1
-        elif event.keycode == KEY_A or event.keycode == KEY_LEFT:
-            joystick.x = -1
-        elif event.keycode == KEY_D or event.keycode == KEY_RIGHT:
-            joystick.x = 1
 
 func _update_joystick(pos: Vector2) -> void:
     var delta := pos - joystick_center
     joystick = (delta / 62.0).limit_length(1.0)
+    _move_stick(joystick)
+
+func _move_stick(value: Vector2) -> void:
+    if _stick != null:
+        _stick.position = joystick_center + value * 42.0 - _stick.size * 0.5
 
 func _physics_process(delta: float) -> void:
     var input_dir := joystick
-    if Input.is_action_pressed("ui_up"): input_dir.y = -1
-    if Input.is_action_pressed("ui_down"): input_dir.y = 1
-    if Input.is_action_pressed("ui_left"): input_dir.x = -1
-    if Input.is_action_pressed("ui_right"): input_dir.x = 1
+    input_dir.x += Input.get_action_strength("ui_right") - Input.get_action_strength("ui_left")
+    input_dir.y += Input.get_action_strength("ui_down") - Input.get_action_strength("ui_up")
+    input_dir = input_dir.limit_length(1.0)
     var direction := Vector3(input_dir.x, 0.0, input_dir.y).normalized()
-    velocity.x = direction.x * speed
-    velocity.z = direction.z * speed
+
+    var current_speed := run_speed if running or Input.is_key_pressed(KEY_SHIFT) else walk_speed
+    velocity.x = direction.x * current_speed
+    velocity.z = direction.z * current_speed
     if not is_on_floor():
         velocity.y -= gravity * delta
     else:
         velocity.y = 0.0
+
+    if direction.length() > 0.05:
+        rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), delta * 9.0)
     move_and_slide()
