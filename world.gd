@@ -111,87 +111,225 @@ func _make_building_details(x: float, z: float, width: float, height: float, bi:
     _box(self, "ShopCanopy_%d_%d" % [bi, bj], Vector3(x, 2.35, z - 6.55), Vector3(width * 0.75, 0.18, 0.9), Color(0.17, 0.29, 0.42))
 
 func _make_people() -> void:
-    var positions := [Vector3(-7, 0.9, -5), Vector3(-12, 0.9, -9), Vector3(16, 0.9, 7)]
-    var colors := [Color(0.09, 0.1, 0.13), Color(0.82, 0.83, 0.85), Color(0.18, 0.22, 0.3)]
+    var positions := [Vector3(-7, 0, -5), Vector3(-12, 0, -9), Vector3(16, 0, 7), Vector3(21, 0, -12), Vector3(-24, 0, 9)]
+    var outfits := [Color(0.055, 0.065, 0.085), Color(0.78, 0.8, 0.82), Color(0.12, 0.19, 0.28), Color(0.42, 0.12, 0.09), Color(0.16, 0.25, 0.16)]
     for i in range(positions.size()):
-        var person := Node3D.new()
-        person.position = positions[i]
-        add_child(person)
-        var body := MeshInstance3D.new()
-        var capsule := CapsuleMesh.new()
-        capsule.radius = 0.38
-        capsule.height = 1.65
-        body.mesh = capsule
-        body.material_override = _material(colors[i])
-        body.position.y = 0.82
-        person.add_child(body)
-        var head := MeshInstance3D.new()
-        var sphere := SphereMesh.new()
-        sphere.radius = 0.22
-        sphere.height = 0.44
-        head.mesh = sphere
-        head.material_override = _material(Color(0.78, 0.62, 0.49))
-        head.position.y = 1.78
-        person.add_child(head)
+        _make_humanoid(self, positions[i], outfits[i], i % 2 == 0)
+
+func _make_humanoid(parent: Node3D, pos: Vector3, outfit: Color, moving := false) -> Node3D:
+    var person := Node3D.new()
+    person.position = pos
+    parent.add_child(person)
+    var skin := _material(Color(0.68, 0.49, 0.36))
+    var clothes := _material(outfit)
+    var dark := _material(Color(0.035, 0.04, 0.05))
+    var shirt := MeshInstance3D.new()
+    var torso := CapsuleMesh.new()
+    torso.radius = 0.29
+    torso.height = 0.82
+    shirt.mesh = torso
+    shirt.material_override = clothes
+    shirt.position.y = 1.12
+    person.add_child(shirt)
+    var head := MeshInstance3D.new()
+    var head_mesh := SphereMesh.new()
+    head_mesh.radius = 0.19
+    head_mesh.height = 0.38
+    head.mesh = head_mesh
+    head.material_override = skin
+    head.position.y = 1.78
+    person.add_child(head)
+    var hair := MeshInstance3D.new()
+    var hair_mesh := SphereMesh.new()
+    hair_mesh.radius = 0.195
+    hair_mesh.height = 0.19
+    hair.mesh = hair_mesh
+    hair.material_override = dark
+    hair.position = Vector3(0, 1.91, 0.025)
+    person.add_child(hair)
+    for side in [-1.0, 1.0]:
+        var arm := MeshInstance3D.new()
+        var arm_mesh := CapsuleMesh.new()
+        arm_mesh.radius = 0.105
+        arm_mesh.height = 0.72
+        arm.mesh = arm_mesh
+        arm.material_override = clothes
+        arm.position = Vector3(side * 0.37, 1.12, 0)
+        arm.rotation.z = side * -0.12
+        person.add_child(arm)
+        var hand := MeshInstance3D.new()
+        var hand_mesh := SphereMesh.new()
+        hand_mesh.radius = 0.09
+        hand.mesh = hand_mesh
+        hand.material_override = skin
+        hand.position = Vector3(side * 0.39, 0.72, 0)
+        person.add_child(hand)
+        var leg := MeshInstance3D.new()
+        var leg_mesh := CapsuleMesh.new()
+        leg_mesh.radius = 0.13
+        leg_mesh.height = 0.78
+        leg.mesh = leg_mesh
+        leg.material_override = dark
+        leg.position = Vector3(side * 0.16, 0.43, 0)
+        person.add_child(leg)
+        var shoe := MeshInstance3D.new()
+        var shoe_mesh := BoxMesh.new()
+        shoe_mesh.size = Vector3(0.22, 0.12, 0.34)
+        shoe.mesh = shoe_mesh
+        shoe.material_override = _material(Color(0.86, 0.86, 0.84))
+        shoe.position = Vector3(side * 0.16, 0.08, -0.07)
+        person.add_child(shoe)
+    return person
 
 func _make_vehicle(pos: Vector3, paint: Color, model_name: String) -> void:
     var car := Node3D.new()
     car.position = pos
     add_child(car)
-    # Low sedan body with bonnet, cabin and boot.
-    _box(car, "Sedan lower body", Vector3(0, 0.52, 0), Vector3(4.35, 0.68, 1.92), paint)
-    _box(car, "Bonnet", Vector3(0, 0.78, -1.35), Vector3(2.0, 0.28, 0.78), paint)
-    _box(car, "Boot", Vector3(0, 0.78, 1.42), Vector3(1.95, 0.3, 0.62), paint)
-    _box(car, "Cabin", Vector3(0, 1.13, 0.05), Vector3(2.35, 0.78, 1.62), Color(0.07, 0.12, 0.17))
-    _box(car, "Windshield", Vector3(0, 1.18, -0.79), Vector3(1.92, 0.55, 0.055), Color(0.32, 0.48, 0.59))
-    _box(car, "Rear window", Vector3(0, 1.18, 0.88), Vector3(1.88, 0.5, 0.055), Color(0.25, 0.38, 0.49))
-    _box(car, "Front grille", Vector3(0, 0.56, -2.19), Vector3(0.9, 0.24, 0.055), Color(0.035, 0.04, 0.05))
-    if model_name == "Chevrolet Cobalt":
-        # Distinctive compact Cobalt front details and gold bowtie badge.
-        _box(car, "Cobalt upper grille", Vector3(0, 0.79, -2.19), Vector3(1.18, 0.12, 0.055), Color(0.045, 0.05, 0.06))
-        _box(car, "Chevrolet gold bowtie", Vector3(0, 0.72, -2.235), Vector3(0.34, 0.12, 0.035), Color(0.92, 0.66, 0.12))
-        _box(car, "Cobalt front bumper", Vector3(0, 0.38, -2.12), Vector3(1.85, 0.18, 0.16), Color(0.07, 0.075, 0.08))
-        for side in [-1.0, 1.0]:
-            _box(car, "Cobalt mirror", Vector3(side * 1.2, 1.12, -0.48), Vector3(0.28, 0.16, 0.24), paint)
-            _box(car, "Cobalt door trim", Vector3(side * 1.01, 0.72, 0.05), Vector3(0.035, 0.07, 1.1), Color(0.12, 0.12, 0.13))
+    var body_mat := _material(paint)
+    var glass_mat := _material(Color(0.055, 0.12, 0.17))
+    var chrome_mat := _material(Color(0.48, 0.52, 0.56))
+    # Rounded sedan silhouette: sculpted body, raised cabin, bumpers and glass.
+    var body := MeshInstance3D.new()
+    var body_mesh := SphereMesh.new()
+    body_mesh.radius = 1.0
+    body_mesh.height = 1.0
+    body.mesh = body_mesh
+    body.scale = Vector3(2.12, 0.43, 1.0)
+    body.position.y = 0.68
+    body.material_override = body_mat
+    car.add_child(body)
+    var hood := MeshInstance3D.new()
+    var hood_mesh := BoxMesh.new()
+    hood_mesh.size = Vector3(1.85, 0.22, 0.78)
+    hood.mesh = hood_mesh
+    hood.position = Vector3(0, 0.78, -1.28)
+    hood.material_override = body_mat
+    car.add_child(hood)
+    var cabin := MeshInstance3D.new()
+    var cabin_mesh := SphereMesh.new()
+    cabin_mesh.radius = 1.0
+    cabin_mesh.height = 1.0
+    cabin.mesh = cabin_mesh
+    cabin.scale = Vector3(1.12, 0.48, 0.76)
+    cabin.position = Vector3(0, 1.12, 0.12)
+    cabin.material_override = body_mat
+    car.add_child(cabin)
+    var windshield := MeshInstance3D.new()
+    var wind_mesh := BoxMesh.new()
+    wind_mesh.size = Vector3(1.7, 0.48, 0.055)
+    windshield.mesh = wind_mesh
+    windshield.position = Vector3(0, 1.14, -0.62)
+    windshield.rotation.x = deg_to_rad(-18)
+    windshield.material_override = glass_mat
+    car.add_child(windshield)
+    var rear_glass := MeshInstance3D.new()
+    var rear_mesh := BoxMesh.new()
+    rear_mesh.size = Vector3(1.68, 0.42, 0.055)
+    rear_glass.mesh = rear_mesh
+    rear_glass.position = Vector3(0, 1.14, 0.83)
+    rear_glass.rotation.x = deg_to_rad(18)
+    rear_glass.material_override = glass_mat
+    car.add_child(rear_glass)
     for side in [-1.0, 1.0]:
-        _box(car, "Headlight", Vector3(side * 0.7, 0.67, -2.18), Vector3(0.48, 0.2, 0.07), Color(0.9, 0.92, 0.82))
-        _box(car, "Tail light", Vector3(side * 0.72, 0.68, 1.99), Vector3(0.45, 0.2, 0.07), Color(0.7, 0.035, 0.025))
+        var side_glass := MeshInstance3D.new()
+        var side_mesh := BoxMesh.new()
+        side_mesh.size = Vector3(0.055, 0.42, 1.12)
+        side_glass.mesh = side_mesh
+        side_glass.position = Vector3(side * 0.93, 1.14, 0.08)
+        side_glass.material_override = glass_mat
+        car.add_child(side_glass)
+        var mirror := MeshInstance3D.new()
+        var mirror_mesh := SphereMesh.new()
+        mirror_mesh.radius = 0.12
+        mirror.mesh = mirror_mesh
+        mirror.scale = Vector3(1.3, 0.75, 0.8)
+        mirror.position = Vector3(side * 1.12, 1.0, -0.55)
+        mirror.material_override = body_mat
+        car.add_child(mirror)
+        var headlight := MeshInstance3D.new()
+        var lamp := BoxMesh.new()
+        lamp.size = Vector3(0.52, 0.17, 0.08)
+        headlight.mesh = lamp
+        headlight.position = Vector3(side * 0.68, 0.72, -1.98)
+        headlight.material_override = _material(Color(1.0, 0.91, 0.68))
+        car.add_child(headlight)
+        var tail := MeshInstance3D.new()
+        var tail_mesh := BoxMesh.new()
+        tail_mesh.size = Vector3(0.48, 0.16, 0.08)
+        tail.mesh = tail_mesh
+        tail.position = Vector3(side * 0.72, 0.72, 1.0)
+        tail.material_override = _material(Color(0.72, 0.025, 0.018))
+        car.add_child(tail)
     for x in [-1.4, 1.4]:
-        for z in [-0.72, 0.72]:
-            var wheel := MeshInstance3D.new()
-            var cylinder := CylinderMesh.new()
-            cylinder.top_radius = 0.39
-            cylinder.bottom_radius = 0.39
-            cylinder.height = 0.24
-            wheel.mesh = cylinder
-            wheel.material_override = _material(Color(0.025, 0.025, 0.03))
-            wheel.rotation_degrees.z = 90
-            wheel.position = Vector3(x, 0.4, z)
-            car.add_child(wheel)
-    var badge := Label3D.new()
-    badge.text = model_name
-    badge.position = Vector3(0, 2.05, 0)
-    badge.font_size = 32
-    badge.pixel_size = 0.006
-    badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-    badge.modulate = Color.WHITE
-    car.add_child(badge)
+        for z in [-0.68, 0.68]:
+            var tire := MeshInstance3D.new()
+            var tire_mesh := CylinderMesh.new()
+            tire_mesh.top_radius = 0.37
+            tire_mesh.bottom_radius = 0.37
+            tire_mesh.height = 0.25
+            tire.mesh = tire_mesh
+            tire.rotation_degrees.z = 90
+            tire.position = Vector3(x, 0.42, z)
+            tire.material_override = _material(Color(0.018, 0.02, 0.025))
+            car.add_child(tire)
+            var rim := MeshInstance3D.new()
+            var rim_mesh := CylinderMesh.new()
+            rim_mesh.top_radius = 0.2
+            rim_mesh.bottom_radius = 0.2
+            rim_mesh.height = 0.26
+            rim.mesh = rim_mesh
+            rim.rotation_degrees.z = 90
+            rim.position = Vector3(x * 1.01, 0.42, z)
+            rim.material_override = chrome_mat
+            car.add_child(rim)
+    var plate := Label3D.new()
+    plate.text = "KZ 777 " + ("COB" if model_name == "Chevrolet Cobalt" else "BMW")
+    plate.position = Vector3(0, 0.52, -2.02)
+    plate.font_size = 20
+    plate.pixel_size = 0.004
+    plate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    plate.modulate = Color.WHITE
+    car.add_child(plate)
 
 func _make_lighting() -> void:
     var env := WorldEnvironment.new()
     var environment := Environment.new()
-    environment.background_mode = Environment.BG_COLOR
-    environment.background_color = Color(0.38, 0.61, 0.82)
-    environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    environment.ambient_light_color = Color(0.65, 0.7, 0.78)
-    environment.ambient_light_energy = 0.85
+    environment.background_mode = Environment.BG_SKY
+    var sky := Sky.new()
+    var sky_mat := ProceduralSkyMaterial.new()
+    sky_mat.sky_top_color = Color(0.16, 0.32, 0.56)
+    sky_mat.sky_horizon_color = Color(1.0, 0.55, 0.31)
+    sky_mat.ground_bottom_color = Color(0.12, 0.14, 0.17)
+    sky_mat.ground_horizon_color = Color(0.58, 0.43, 0.35)
+    sky_mat.sun_angle_max = 18.0
+    sky_mat.sun_curve = 0.12
+    sky.sky_material = sky_mat
+    environment.sky = sky
+    environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+    environment.ambient_light_energy = 0.72
+    environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+    environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    environment.tonemap_exposure = 1.05
+    environment.glow_enabled = true
+    environment.glow_intensity = 0.35
+    environment.fog_enabled = true
+    environment.fog_light_color = Color(0.78, 0.57, 0.43)
+    environment.fog_density = 0.0018
     env.environment = environment
     add_child(env)
     var sun := DirectionalLight3D.new()
-    sun.rotation_degrees = Vector3(-52, -28, 0)
+    sun.rotation_degrees = Vector3(-18, -35, 0)
+    sun.light_color = Color(1.0, 0.72, 0.52)
+    sun.light_energy = 1.35
     sun.shadow_enabled = true
+    sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
     add_child(sun)
+    var fill := DirectionalLight3D.new()
+    fill.rotation_degrees = Vector3(-48, 145, 0)
+    fill.light_color = Color(0.42, 0.58, 0.9)
+    fill.light_energy = 0.28
+    fill.shadow_enabled = false
+    add_child(fill)
 
 func _panel(layer: CanvasLayer, pos: Vector2, size: Vector2, color: Color) -> Panel:
     var panel := Panel.new()
