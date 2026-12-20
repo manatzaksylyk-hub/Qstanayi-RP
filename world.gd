@@ -2,6 +2,7 @@ extends Node3D
 
 func _ready() -> void:
     _make_city()
+    _make_kostanay_landmarks()
     _make_street_details()
     _make_lighting()
     _make_people()
@@ -92,6 +93,48 @@ func _make_city() -> void:
         _box(self, "Park tree trunk %d" % t, Vector3(tx, 0, tz), Vector3(0.7, 3.0, 0.7), Color(0.28, 0.17, 0.1))
         _box(self, "Park tree crown %d" % t, Vector3(tx, 3.0, tz), Vector3(3.2, 3.2, 3.2), Color(0.1, 0.31, 0.15))
 
+
+
+func _make_kostanay_landmarks() -> void:
+    # Original Kostanay-inspired landmarks and the Tobol river district.
+    var water := MeshInstance3D.new()
+    var water_mesh := PlaneMesh.new()
+    water_mesh.size = Vector2(240, 34)
+    water.mesh = water_mesh
+    water.position = Vector3(0, 0.08, 103)
+    water.material_override = _material(Color(0.10, 0.29, 0.40))
+    add_child(water)
+    _box(self, "Tobol embankment", Vector3(0, 0.18, 84), Vector3(240, 0.35, 3.2), Color(0.68, 0.63, 0.54))
+    _box(self, "Tobol bridge", Vector3(0, 0.55, 68), Vector3(18, 0.6, 25), Color(0.34, 0.37, 0.40))
+    for side in [-1.0, 1.0]:
+        _box(self, "Bridge railing", Vector3(side * 8.5, 1.25, 68), Vector3(0.25, 1.0, 25), Color(0.72, 0.75, 0.77))
+
+    # Central park tower landmark.
+    _box(self, "Central park tower base", Vector3(-23, 0, -24), Vector3(5.5, 1.0, 5.5), Color(0.70, 0.66, 0.56))
+    _box(self, "Central park tower", Vector3(-23, 1.0, -24), Vector3(3.0, 12.0, 3.0), Color(0.82, 0.79, 0.69))
+    _box(self, "Tower roof", Vector3(-23, 13.0, -24), Vector3(4.0, 1.0, 4.0), Color(0.20, 0.28, 0.35))
+    _box(self, "Tower clock face", Vector3(-23, 9.5, -25.56), Vector3(1.5, 1.5, 0.12), Color(0.95, 0.91, 0.78))
+
+    # Mosque-inspired silhouette, built from original shapes.
+    _box(self, "Mosque hall", Vector3(31, 0, -31), Vector3(16, 7, 12), Color(0.82, 0.78, 0.67))
+    var dome := MeshInstance3D.new()
+    var dome_mesh := SphereMesh.new()
+    dome_mesh.radius = 4.0
+    dome_mesh.height = 4.8
+    dome.mesh = dome_mesh
+    dome.position = Vector3(31, 8.0, -31)
+    dome.material_override = _material(Color(0.15, 0.40, 0.32))
+    add_child(dome)
+    for side in [-1.0, 1.0]:
+        var minaret := MeshInstance3D.new()
+        var minaret_mesh := CylinderMesh.new()
+        minaret_mesh.top_radius = 0.3
+        minaret_mesh.bottom_radius = 0.65
+        minaret_mesh.height = 14.0
+        minaret.mesh = minaret_mesh
+        minaret.position = Vector3(31 + side * 7.5, 7.0, -31)
+        minaret.material_override = _material(Color(0.84, 0.80, 0.69))
+        add_child(minaret)
 
 func _make_street_details() -> void:
     # Raised sidewalks beside the main roads.
