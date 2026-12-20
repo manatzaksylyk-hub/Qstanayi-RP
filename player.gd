@@ -5,15 +5,15 @@ extends CharacterBody3D
 var joystick := Vector2.ZERO
 var active_finger := -1
 var joystick_center := Vector2(112, 0)
-var screen_size := Vector2(720, 1280)
+var screen_size := Vector2(1280, 720)
 
 func _ready() -> void:
     screen_size = get_viewport().get_visible_rect().size
-    joystick_center = Vector2(112, screen_size.y - 150)
+    joystick_center = Vector2(118, screen_size.y - 118)
 
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
-        if event.pressed and event.position.x < screen_size.x * 0.48 and event.position.y > screen_size.y * 0.55 and active_finger == -1:
+        if event.pressed and event.position.x < screen_size.x * 0.48 and event.position.y > screen_size.y * 0.48 and active_finger == -1:
             active_finger = event.index
             _update_joystick(event.position)
         elif not event.pressed and event.index == active_finger:
