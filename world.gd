@@ -120,6 +120,7 @@ func _format_money(value: int) -> String:
 
 func _ready() -> void:
     _make_city()
+    _make_visible_spawn_houses()
     _make_starting_district()
     _make_kostanay_landmarks()
     _make_city_services()
@@ -217,6 +218,34 @@ func _make_city() -> void:
 
 
 
+
+
+func _make_visible_spawn_houses() -> void:
+    # Larger, close residential facades so the first view is visibly a city.
+    var blocks := [
+        {"x": -17.0, "z": -20.0, "h": 15.0, "c": Color(0.72, 0.64, 0.52)},
+        {"x": 17.0, "z": -20.0, "h": 12.0, "c": Color(0.56, 0.66, 0.72)},
+        {"x": -24.0, "z": 22.0, "h": 18.0, "c": Color(0.70, 0.68, 0.60)},
+        {"x": 24.0, "z": 22.0, "h": 14.0, "c": Color(0.64, 0.69, 0.65)}
+    ]
+    for i in range(blocks.size()):
+        var b: Dictionary = blocks[i]
+        var x: float = b.x
+        var z: float = b.z
+        var h: float = b.h
+        var tint: Color = b.c
+        _box(self, "Visible apartment %d" % i, Vector3(x, 0, z), Vector3(13.0, h, 13.0), tint, true)
+        _box(self, "Visible apartment roof %d" % i, Vector3(x, h, z), Vector3(13.5, 0.55, 13.5), Color(0.20, 0.23, 0.27))
+        for floor_index in range(int(h / 2.8)):
+            for col in range(4):
+                var wx := x - 4.6 + float(col) * 3.05
+                var wy := 1.8 + float(floor_index) * 2.8
+                _box(self, "Visible facade window %d %d %d" % [i, floor_index, col], Vector3(wx, wy, z - 6.58), Vector3(1.45, 1.55, 0.12), Color(0.055, 0.16, 0.24))
+                _box(self, "Visible window sill %d %d %d" % [i, floor_index, col], Vector3(wx, wy - 0.85, z - 6.68), Vector3(1.65, 0.12, 0.24), Color(0.76, 0.74, 0.68))
+        _box(self, "Visible apartment entrance %d" % i, Vector3(x, 1.25, z - 6.68), Vector3(2.1, 2.5, 0.16), Color(0.10, 0.20, 0.27))
+    # Green verges make the ground read as terrain rather than a blank floor.
+    _box(self, "Green verge west", Vector3(-15.5, 0.045, 0), Vector3(2.0, 0.08, 230), Color(0.19, 0.34, 0.17))
+    _box(self, "Green verge east", Vector3(15.5, 0.045, 0), Vector3(2.0, 0.08, 230), Color(0.19, 0.34, 0.17))
 
 func _make_starting_district() -> void:
     # Dense, immediately visible residential blocks around the player spawn.
