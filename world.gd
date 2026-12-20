@@ -9,7 +9,7 @@ var _police_member := false
 var _shift_clock := 0.0
 var _taxi_orders := 0
 var _money_label: Label
-var _job_label: Label
+var _job_label: Label\nvar _vehicles: Array[Node3D] = []
 
 func _process(delta: float) -> void:
     if _taxi_shift:
@@ -41,7 +41,7 @@ func _process(delta: float) -> void:
     _interaction_button.visible = closest < 7.5
     if _interaction_button.visible:
         match _nearby_service:
-            "hospital": _interaction_button.text = "✚  БОЛЬНИЦА"
+            "vehicle": _interaction_button.text = "🚗  СЕСТЬ В МАШИНУ"\n            "hospital": _interaction_button.text = "✚  БОЛЬНИЦА"
             "police": _interaction_button.text = "★  УСТРОИТЬСЯ В ПОЛИЦИЮ"
             "fuel": _interaction_button.text = "⛽  ЗАПРАВИТЬСЯ"
             "taxi": _interaction_button.text = "🚕  РАБОТА В ТАКСИ"
