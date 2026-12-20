@@ -16,6 +16,11 @@ var _right_leg: Node3D
 var _left_arm: Node3D
 var _right_arm: Node3D
 var _walk_clock := 0.0
+var _driving := false
+var _active_vehicle: Node3D
+var _vehicle_speed := 0.0
+var _vehicle_yaw := 0.0
+var _vehicle_hint: Label
 
 func _ready() -> void:
     screen_size = get_viewport().get_visible_rect().size
@@ -97,6 +102,28 @@ func _build_player_appearance() -> void:
         shoe.material_override = shoe_mat
         shoe.position = Vector3(side * 0.16, 0.08, -0.07)
         add_child(shoe)
+
+func enter_vehicle(vehicle: Node3D) -> void:
+    if vehicle == null:
+        return
+    _active_vehicle = vehicle
+    _driving = true
+    _vehicle_speed = 0.0
+    _vehicle_yaw = vehicle.rotation.y
+    visible = false
+    if _vehicle_hint != null:
+        _vehicle_hint.visible = true
+
+func exit_vehicle() -> void:
+    if not _driving or _active_vehicle == null:
+        return
+    global_position = _active_vehicle.global_position + Vector3(2.4, 0.0, 0.0)
+    visible = true
+    _driving = false
+    _active_vehicle = null
+    _vehicle_speed = 0.0
+    if _vehicle_hint != null:
+        _vehicle_hint.visible = false
 
 func _build_mobile_controls() -> void:
     var layer := CanvasLayer.new()
