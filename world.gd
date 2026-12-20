@@ -121,6 +121,7 @@ func _format_money(value: int) -> String:
 func _ready() -> void:
     _make_city()
     _make_starting_district()
+    _make_kostanay_road_network()
     _make_kostanay_landmarks()
     _make_city_services()
     _make_street_details()
@@ -217,6 +218,46 @@ func _make_city() -> void:
 
 
 
+
+func _make_kostanay_road_network() -> void:
+    # Дополнительная дорожная разметка и тротуары на главных улицах.
+    for side in [-1.0, 1.0]:
+        _box(self, "Sidewalk_Central_%s" % side, Vector3(42.0 + side * 7.2, 0.14, 0), Vector3(3.0, 0.28, 240), Color(0.62, 0.61, 0.57))
+        _box(self, "Sidewalk_North_%s" % side, Vector3(0, 0.14, -42.0 + side * 7.2), Vector3(240, 0.28, 3.0), Color(0.62, 0.61, 0.57))
+    # Разделительные линии и прерывистая разметка центральных проспектов.
+    for i in range(-10, 11):
+        var z := float(i) * 11.0
+        if absf(z) > 10.0:
+            _box(self, "Central_lane_%d" % i, Vector3(42.0, 0.065, z), Vector3(0.16, 0.035, 4.8), Color(0.92, 0.88, 0.72))
+        var x := float(i) * 11.0
+        if absf(x) > 10.0:
+            _box(self, "North_lane_%d" % i, Vector3(x, 0.065, -42.0), Vector3(4.8, 0.035, 0.16), Color(0.92, 0.88, 0.72))
+    # Светлые пешеходные переходы у второго перекрёстка.
+    for n in range(8):
+        var offset := float(n) * 1.35 - 4.7
+        _box(self, "Central_crosswalk_%d" % n, Vector3(42.0 + offset, 0.075, -49.0), Vector3(0.72, 0.04, 3.0), Color(0.94, 0.94, 0.88))
+        _box(self, "North_crosswalk_%d" % n, Vector3(49.0, 0.075, -42.0 + offset), Vector3(3.0, 0.04, 0.72), Color(0.94, 0.94, 0.88))
+    # Фонари вдоль второго проспекта.
+    for i in range(-5, 6):
+        var z := float(i) * 21.0 - 10.0
+        for side in [-1.0, 1.0]:
+            var x := 42.0 + side * 9.4
+            var pole := MeshInstance3D.new()
+            var pole_mesh := CylinderMesh.new()
+            pole_mesh.top_radius = 0.07
+            pole_mesh.bottom_radius = 0.11
+            pole_mesh.height = 5.4
+            pole.mesh = pole_mesh
+            pole.position = Vector3(x, 2.7, z)
+            pole.material_override = _material(Color(0.13, 0.15, 0.18))
+            add_child(pole)
+            var lamp := MeshInstance3D.new()
+            var lamp_mesh := SphereMesh.new()
+            lamp_mesh.radius = 0.22
+            lamp.mesh = lamp_mesh
+            lamp.position = Vector3(x - side * 0.65, 5.2, z)
+            lamp.material_override = _material(Color(1.0, 0.82, 0.52))
+            add_child(lamp)
 
 func _make_starting_district() -> void:
     # Dense, immediately visible residential blocks around the player spawn.
