@@ -3,8 +3,24 @@ extends Node3D
 
 var _interaction_button: Button
 var _nearby_service := ""
+var _money := 2500000
+var _taxi_shift := false
+var _police_member := false
+var _shift_clock := 0.0
+var _taxi_orders := 0
+var _money_label: Label
+var _job_label: Label
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+    if _taxi_shift:
+        _shift_clock += delta
+        if _shift_clock >= 20.0:
+            _shift_clock -= 20.0
+            _taxi_orders += 1
+            _money += 2500
+            _refresh_economy_hud()
+            _show_toast("Заказ такси выполнен: +2 500 ₸")
+
     var player := get_node_or_null("Player") as Node3D
     if player == null or _interaction_button == null:
         return
@@ -12,7 +28,7 @@ func _process(_delta: float) -> void:
         {"id": "hospital", "pos": Vector3(66, 0, -48), "title": "БОЛЬНИЦА", "hint": "Нажми, чтобы обратиться в больницу"},
         {"id": "police", "pos": Vector3(-66, 0, -45), "title": "ПОЛИЦИЯ", "hint": "Нажми, чтобы устроиться в полицию"},
         {"id": "fuel", "pos": Vector3(66, 0, 43), "title": "АЗС", "hint": "Нажми, чтобы заправить автомобиль"},
-        {"id": "taxi", "pos": Vector3(-66, 0, 47), "title": "ТАКСИ", "hint": "Нажми, чтобы начать работу в такси"}
+        {"id": "taxi", "pos": Vector3(-66, 0, 47), "title": "ТАКСИ", "hint": "Нажми, чтобы начать работу в такси"},\n        {"id": "dealer", "pos": Vector3(0, 0, 58), "title": "АВТОСАЛОН", "hint": "Купить Chevrolet Cobalt"}
     ]
     var closest := 9999.0
     _nearby_service = ""
@@ -27,7 +43,7 @@ func _process(_delta: float) -> void:
             "hospital": _interaction_button.text = "✚  БОЛЬНИЦА"
             "police": _interaction_button.text = "★  УСТРОИТЬСЯ В ПОЛИЦИЮ"
             "fuel": _interaction_button.text = "⛽  ЗАПРАВИТЬСЯ"
-            "taxi": _interaction_button.text = "🚕  РАБОТА В ТАКСИ"
+            "taxi": _interaction_button.text = "🚕  РАБОТА В ТАКСИ"\n            "dealer": _interaction_button.text = "🚘  КУПИТЬ CHEVROLET COBALT"
 
 func _interact_with_service() -> void:
     match _nearby_service:
@@ -41,6 +57,24 @@ func _interact_with_service() -> void:
             _show_toast("Такси: смена началась! Заказы появятся после создания системы NPC.")
         _:
             _show_toast("Подойди ближе к городской службе.")
+
+func _refresh_economy_hud() -> void:
+    if _money_label != null:
+        _money_label.text = "%s ₸" % _format_money(_money)
+    if _job_label != null:
+        _job_label.text = ("🚕 ТАКСИ: смена активна | заказов: %d" % _taxi_orders) if _taxi_shift else ("🚔 ПОЛИЦИЯ: служба" if _police_member else "РАБОТА: не выбрана")
+
+func _format_money(value: int) -> String:
+    var digits := str(value)
+    var result := ""
+    var count := 0
+    for i in range(digits.length() - 1, -1, -1):
+        result = digits[i] + result
+        count += 1
+        if count == 3 and i > 0:
+            result = " " + result
+            count = 0
+    return result
 
 func _ready() -> void:
     _make_city()
@@ -200,6 +234,8 @@ func _make_city_services() -> void:
 
     _box(self, "Taxi office", Vector3(-66, 0, 47), Vector3(18, 6, 12), Color(0.78, 0.72, 0.48), true)
     _box(self, "Taxi roof sign", Vector3(-66, 6.5, 47), Vector3(12, 0.7, 2.0), Color(0.95, 0.72, 0.12))
+    _box(self, "Car dealership", Vector3(0, 0, 58), Vector3(25, 8, 15), Color(0.30, 0.42, 0.52), true)
+    _make_location_sign("АВТОСАЛОН • QSTANAYI AUTO", Vector3(0, 9.2, 50), Color(0.08, 0.25, 0.45))
     _make_location_sign("ТАКСИ • 24/7", Vector3(-66, 7.8, 41), Color(0.72, 0.43, 0.05))
 
 func _make_location_sign(caption: String, pos: Vector3, tint: Color) -> void:
@@ -577,7 +613,18 @@ func _make_hud() -> void:
     logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     layer.add_child(logo)
-    _label(layer, "2 500 000 ₸", Vector2(1022, 78), 22, Color(0.25, 1, 0.55))
+    _money_label = Label.new()
+    _money_label.position = Vector2(1022, 78)
+    _money_label.add_theme_font_size_override("font_size", 22)
+    _money_label.add_theme_color_override("font_color", Color(0.25, 1, 0.55))
+    layer.add_child(_money_label)
+    _job_label = Label.new()
+    _job_label.position = Vector2(850, 690)
+    _job_label.size = Vector2(400, 25)
+    _job_label.add_theme_font_size_override("font_size", 14)
+    _job_label.add_theme_color_override("font_color", Color.WHITE)
+    layer.add_child(_job_label)
+    _refresh_economy_hud()
     _label(layer, "♥ 100     БРОНЯ 100", Vector2(1022, 105), 14, Color.WHITE)
 
     var menu_button := Button.new()
