@@ -120,7 +120,6 @@ func _format_money(value: int) -> String:
 
 func _ready() -> void:
     _make_city()
-    _make_visible_spawn_houses()
     _make_starting_district()
     _make_kostanay_landmarks()
     _make_city_services()
@@ -194,7 +193,7 @@ func _make_city() -> void:
 
     for i in range(-4, 5):
         for j in range(-4, 5):
-            if abs(i) < 1 and abs(j) < 1:
+            if abs(i) <= 1 and abs(j) <= 1:
                 continue
             var x := float(i) * 27.0 + 12.0
             var z := float(j) * 27.0 + 12.0
@@ -206,8 +205,8 @@ func _make_city() -> void:
             _box(self, "Roof_%d_%d" % [i, j], Vector3(x, height, z), Vector3(width + 0.5, 0.5, 12.5), Color(0.22, 0.25, 0.29))
             _make_building_details(x, z, width, height, i, j)
 
-    _box(self, "Kostanay landmark base", Vector3(-23, 0, -24), Vector3(18, 0.7, 11), Color(0.72, 0.72, 0.66))
-    _box(self, "Kostanay landmark tower", Vector3(-23, 0.7, -24), Vector3(2.5, 15, 2.5), Color(0.78, 0.79, 0.77))
+    _box(self, "Kostanay landmark base", Vector3(-48, 0, -48), Vector3(18, 0.7, 11), Color(0.72, 0.72, 0.66))
+    _box(self, "Kostanay landmark tower", Vector3(-48, 0.7, -48), Vector3(2.5, 15, 2.5), Color(0.78, 0.79, 0.77))
     _box(self, "Kostanay sign", Vector3(-23, 16, -24), Vector3(11, 1.1, 0.45), Color(0.12, 0.32, 0.62))
 
     _box(self, "Park grass", Vector3(-34, 0.025, 34), Vector3(26, 0.05, 26), Color(0.15, 0.34, 0.18))
@@ -220,33 +219,6 @@ func _make_city() -> void:
 
 
 
-
-func _make_visible_spawn_houses() -> void:
-    # Larger, close residential facades so the first view is visibly a city.
-    var blocks := [
-        {"x": -17.0, "z": -20.0, "h": 15.0, "c": Color(0.72, 0.64, 0.52)},
-        {"x": 17.0, "z": -20.0, "h": 12.0, "c": Color(0.56, 0.66, 0.72)},
-        {"x": -24.0, "z": 22.0, "h": 18.0, "c": Color(0.70, 0.68, 0.60)},
-        {"x": 24.0, "z": 22.0, "h": 14.0, "c": Color(0.64, 0.69, 0.65)}
-    ]
-    for i in range(blocks.size()):
-        var b: Dictionary = blocks[i]
-        var x: float = b.x
-        var z: float = b.z
-        var h: float = b.h
-        var tint: Color = b.c
-        _box(self, "Visible apartment %d" % i, Vector3(x, 0, z), Vector3(13.0, h, 13.0), tint, true)
-        _box(self, "Visible apartment roof %d" % i, Vector3(x, h, z), Vector3(13.5, 0.55, 13.5), Color(0.20, 0.23, 0.27))
-        for floor_index in range(int(h / 2.8)):
-            for col in range(4):
-                var wx := x - 4.6 + float(col) * 3.05
-                var wy := 1.8 + float(floor_index) * 2.8
-                _box(self, "Visible facade window %d %d %d" % [i, floor_index, col], Vector3(wx, wy, z - 6.58), Vector3(1.45, 1.55, 0.12), Color(0.055, 0.16, 0.24))
-                _box(self, "Visible window sill %d %d %d" % [i, floor_index, col], Vector3(wx, wy - 0.85, z - 6.68), Vector3(1.65, 0.12, 0.24), Color(0.76, 0.74, 0.68))
-        _box(self, "Visible apartment entrance %d" % i, Vector3(x, 1.25, z - 6.68), Vector3(2.1, 2.5, 0.16), Color(0.10, 0.20, 0.27))
-    # Green verges make the ground read as terrain rather than a blank floor.
-    _box(self, "Green verge west", Vector3(-15.5, 0.045, 0), Vector3(2.0, 0.08, 230), Color(0.19, 0.34, 0.17))
-    _box(self, "Green verge east", Vector3(15.5, 0.045, 0), Vector3(2.0, 0.08, 230), Color(0.19, 0.34, 0.17))
 
 func _make_starting_district() -> void:
     # Dense, immediately visible residential blocks around the player spawn.
@@ -308,9 +280,9 @@ func _make_kostanay_landmarks() -> void:
 
     # Central park tower landmark.
     _box(self, "Central park tower base", Vector3(-23, 0, -24), Vector3(5.5, 1.0, 5.5), Color(0.70, 0.66, 0.56))
-    _box(self, "Central park tower", Vector3(-23, 1.0, -24), Vector3(3.0, 12.0, 3.0), Color(0.82, 0.79, 0.69))
-    _box(self, "Tower roof", Vector3(-23, 13.0, -24), Vector3(4.0, 1.0, 4.0), Color(0.20, 0.28, 0.35))
-    _box(self, "Tower clock face", Vector3(-23, 9.5, -25.56), Vector3(1.5, 1.5, 0.12), Color(0.95, 0.91, 0.78))
+    _box(self, "Central park tower", Vector3(-48, 1.0, -48), Vector3(3.0, 12.0, 3.0), Color(0.82, 0.79, 0.69))
+    _box(self, "Tower roof", Vector3(-48, 13.0, -48), Vector3(4.0, 1.0, 4.0), Color(0.20, 0.28, 0.35))
+    _box(self, "Tower clock face", Vector3(-48, 9.5, -49.56), Vector3(1.5, 1.5, 0.12), Color(0.95, 0.91, 0.78))
 
     # Mosque-inspired silhouette, built from original shapes.
     _box(self, "Mosque hall", Vector3(31, 0, -31), Vector3(16, 7, 12), Color(0.82, 0.78, 0.67))
