@@ -2,6 +2,8 @@ name: Build Qazaq Simulator APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 jobs:
   android:
@@ -36,11 +38,10 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
       - name: Export APK
-        working-directory: QazaqSimulator
         run: |
-          mkdir -p build
-          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path . --editor --quit
-          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path . --export-debug Android build/QazaqSimulator-debug.apk
+          mkdir -p "$GITHUB_WORKSPACE/QazaqSimulator/build"
+          "$GITHUB_WORKSPACE/godot-bin/Godot_v4.3-stable_linux.x86_64" --headless --path "$GITHUB_WORKSPACE/QazaqSimulator" --editor --quit
+          "$GITHUB_WORKSPACE/godot-bin/Godot_v4.3-stable_linux.x86_64" --headless --path "$GITHUB_WORKSPACE/QazaqSimulator" --export-debug Android "$GITHUB_WORKSPACE/QazaqSimulator/build/QazaqSimulator-debug.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: QazaqSimulator-debug-apk
