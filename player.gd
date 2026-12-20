@@ -11,6 +11,11 @@ var joystick_center := Vector2(112, 602)
 var running := false
 var _stick: Panel
 var _camera: Camera3D
+var _left_leg: Node3D
+var _right_leg: Node3D
+var _left_arm: Node3D
+var _right_arm: Node3D
+var _walk_clock := 0.0
 
 func _ready() -> void:
     screen_size = get_viewport().get_visible_rect().size
@@ -61,6 +66,10 @@ func _build_player_appearance() -> void:
         arm.mesh = arm_mesh
         arm.material_override = outfit
         arm.position = Vector3(side * 0.38, 1.12, 0)
+        if side < 0:
+            _left_arm = arm
+        else:
+            _right_arm = arm
         add_child(arm)
         var hand := MeshInstance3D.new()
         var hand_mesh := SphereMesh.new()
@@ -76,6 +85,10 @@ func _build_player_appearance() -> void:
         leg.mesh = leg_mesh
         leg.material_override = outfit
         leg.position = Vector3(side * 0.16, 0.43, 0)
+        if side < 0:
+            _left_leg = leg
+        else:
+            _right_leg = leg
         add_child(leg)
         var shoe := MeshInstance3D.new()
         var shoe_mesh := BoxMesh.new()
@@ -164,6 +177,16 @@ func _physics_process(delta: float) -> void:
     else:
         velocity.y = 0.0
 
-    if direction.length() > 0.05:
+    var moving := direction.length() > 0.05
+    if moving:
         rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), delta * 9.0)
+        _walk_clock += delta * (10.0 if current_speed > walk_speed else 7.0)
+    else:
+        _walk_clock = lerp(_walk_clock, 0.0, delta * 8.0)
+    var swing := sin(_walk_clock) * (0.62 if moving else 0.0)
+    if _left_leg != null:
+        _left_leg.rotation.x = swing
+        _right_leg.rotation.x = -swing
+        _left_arm.rotation.x = -swing * 0.72
+        _right_arm.rotation.x = swing * 0.72
     move_and_slide()
