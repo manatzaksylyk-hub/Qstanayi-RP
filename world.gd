@@ -28,7 +28,8 @@ func _process(delta: float) -> void:
         {"id": "hospital", "pos": Vector3(66, 0, -48), "title": "БОЛЬНИЦА", "hint": "Нажми, чтобы обратиться в больницу"},
         {"id": "police", "pos": Vector3(-66, 0, -45), "title": "ПОЛИЦИЯ", "hint": "Нажми, чтобы устроиться в полицию"},
         {"id": "fuel", "pos": Vector3(66, 0, 43), "title": "АЗС", "hint": "Нажми, чтобы заправить автомобиль"},
-        {"id": "taxi", "pos": Vector3(-66, 0, 47), "title": "ТАКСИ", "hint": "Нажми, чтобы начать работу в такси"},\n        {"id": "dealer", "pos": Vector3(0, 0, 58), "title": "АВТОСАЛОН", "hint": "Купить Chevrolet Cobalt"}
+        {"id": "taxi", "pos": Vector3(-66, 0, 47), "title": "ТАКСИ", "hint": "Нажми, чтобы начать работу в такси"},
+        {"id": "dealer", "pos": Vector3(0, 0, 58), "title": "АВТОСАЛОН", "hint": "Купить Chevrolet Cobalt"}
     ]
     var closest := 9999.0
     _nearby_service = ""
@@ -43,7 +44,8 @@ func _process(delta: float) -> void:
             "hospital": _interaction_button.text = "✚  БОЛЬНИЦА"
             "police": _interaction_button.text = "★  УСТРОИТЬСЯ В ПОЛИЦИЮ"
             "fuel": _interaction_button.text = "⛽  ЗАПРАВИТЬСЯ"
-            "taxi": _interaction_button.text = "🚕  РАБОТА В ТАКСИ"\n            "dealer": _interaction_button.text = "🚘  КУПИТЬ CHEVROLET COBALT"
+            "taxi": _interaction_button.text = "🚕  РАБОТА В ТАКСИ"
+            "dealer": _interaction_button.text = "🚘  КУПИТЬ CHEVROLET COBALT"
 
 func _interact_with_service() -> void:
     match _nearby_service:
