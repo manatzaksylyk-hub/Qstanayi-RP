@@ -126,6 +126,7 @@ func _ready() -> void:
     _make_city_services()
     _make_street_details()
     _make_lighting()
+    _make_sky_details()
     _make_people()
     _make_vehicle(Vector3(9, 0, -7), Color(0.025, 0.045, 0.09), "BMW")
     _make_vehicle(Vector3(-16, 0, 13), Color(0.78, 0.8, 0.84), "Chevrolet Cobalt")
@@ -141,7 +142,7 @@ func _material(color: Color) -> StandardMaterial3D:
     mat.roughness = 0.82
     return mat
 
-func _box(parent: Node3D, name: String, pos: Vector3, size: Vector3, color: Color, collision := false) -> void:
+func _box(parent: Node3D, name: String, pos: Vector3, size: Vector3, color: Variant, collision := false) -> void:
     var holder: Node3D
     if collision:
         var body := StaticBody3D.new()
@@ -162,7 +163,7 @@ func _box(parent: Node3D, name: String, pos: Vector3, size: Vector3, color: Colo
     var mesh := BoxMesh.new()
     mesh.size = size
     mesh_instance.mesh = mesh
-    mesh_instance.material_override = _material(color)
+    mesh_instance.material_override = color if color is StandardMaterial3D else _material(color)
     mesh_instance.position.y = size.y * 0.5
     holder.add_child(mesh_instance)
     holder.position = pos
@@ -665,6 +666,80 @@ func _make_lighting() -> void:
     fill.light_energy = 0.28
     fill.shadow_enabled = false
     add_child(fill)
+
+
+func _make_sky_details() -> void:
+    # Visible warm sun disc and soft cloud clusters above the city skyline.
+    var sun_mat := StandardMaterial3D.new()
+    sun_mat.albedo_color = Color(1.0, 0.76, 0.36)
+    sun_mat.emission_enabled = true
+    sun_mat.emission = Color(1.0, 0.55, 0.20)
+    sun_mat.emission_energy_multiplier = 1.8
+    var sun_disc := MeshInstance3D.new()
+    var sun_mesh := SphereMesh.new()
+    sun_mesh.radius = 5.0
+    sun_mesh.height = 10.0
+    sun_disc.mesh = sun_mesh
+    sun_disc.material_override = sun_mat
+    sun_disc.position = Vector3(-78, 68, -115)
+    add_child(sun_disc)
+
+    var cloud_mat := StandardMaterial3D.new()
+    cloud_mat.albedo_color = Color(0.92, 0.94, 0.97, 0.82)
+    cloud_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    cloud_mat.roughness = 1.0
+    var cloud_positions := [
+        Vector3(-62, 48, -72), Vector3(-18, 54, -96),
+        Vector3(38, 50, -82), Vector3(82, 57, -35),
+        Vector3(-92, 53, 18), Vector3(62, 47, 70)
+    ]
+    for i in range(cloud_positions.size()):
+        var center: Vector3 = cloud_positions[i]
+        for j in range(4):
+            var puff := MeshInstance3D.new()
+            var puff_mesh := SphereMesh.new()
+            puff_mesh.radius = 3.0 + float((i + j) % 3) * 0.8
+            puff_mesh.height = puff_mesh.radius * 0.72
+            puff.mesh = puff_mesh
+            puff.material_override = cloud_mat
+            puff.position = center + Vector3(float(j) * 3.5 - 5.0, float(j % 2) * 1.2, 0)
+            add_child(puff)
+
+    # Additional grass islands and trees make the ground read as a real town.
+    var grass_mat := _material(Color(0.18, 0.32, 0.16))
+    var tree_mat := _material(Color(0.10, 0.27, 0.13))
+    var trunk_mat := _material(Color(0.28, 0.17, 0.10))
+    for i in range(12):
+        var x := -96.0 + float((i * 37) % 190)
+        var z := -92.0 + float((i * 53) % 180)
+        if absf(x) < 13.0 or absf(z) < 13.0:
+            continue
+        var patch := MeshInstance3D.new()
+        var patch_mesh := CylinderMesh.new()
+        patch_mesh.top_radius = 4.0
+        patch_mesh.bottom_radius = 4.0
+        patch_mesh.height = 0.12
+        patch.mesh = patch_mesh
+        patch.position = Vector3(x, 0.06, z)
+        patch.material_override = grass_mat
+        add_child(patch)
+        var trunk := MeshInstance3D.new()
+        var trunk_mesh := CylinderMesh.new()
+        trunk_mesh.top_radius = 0.18
+        trunk_mesh.bottom_radius = 0.28
+        trunk_mesh.height = 2.8
+        trunk.mesh = trunk_mesh
+        trunk.position = Vector3(x, 1.45, z)
+        trunk.material_override = trunk_mat
+        add_child(trunk)
+        var crown := MeshInstance3D.new()
+        var crown_mesh := SphereMesh.new()
+        crown_mesh.radius = 1.9
+        crown_mesh.height = 3.2
+        crown.mesh = crown_mesh
+        crown.position = Vector3(x, 3.3, z)
+        crown.material_override = tree_mat
+        add_child(crown)
 
 func _panel(layer: CanvasLayer, pos: Vector2, size: Vector2, color: Color) -> Panel:
     var panel := Panel.new()
