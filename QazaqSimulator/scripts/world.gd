@@ -44,7 +44,7 @@ func _build_world() -> void:
     _static_box(self, Vector3(12, 0.45, 25), Vector3(0, 0.38, -72), Color(0.32, 0.32, 0.34))
     _box(self, Vector3(30, 0.12, 24), Vector3(30, 0.04, -25), Color(0.20, 0.42, 0.18))
     for i in range(6):
-        z := -42.0 + i * 16.0
+        var z := -42.0 + i * 16.0
         _house(Vector3(-20, 0, z), Color(0.82, 0.72, 0.56))
         _house(Vector3(20, 0, z + 7), Color(0.72, 0.78, 0.82))
     _shop(Vector3(-24, 0, -4), "АЗЫҚ-ТҮЛІК")
