@@ -21,6 +21,7 @@ var _active_vehicle: Node3D
 var _vehicle_speed := 0.0
 var _vehicle_yaw := 0.0
 var _vehicle_hint: Label
+var _exit_button: Button
 
 func _ready() -> void:
     screen_size = get_viewport().get_visible_rect().size
@@ -162,14 +163,14 @@ func _build_mobile_controls() -> void:
     run_button.button_down.connect(func(): running = true)
     run_button.button_up.connect(func(): running = false)
 
-    var exit_button := Button.new()
-    exit_button.text = "ВЫЙТИ ИЗ АВТО"
-    exit_button.position = Vector2(screen_size.x - 190, screen_size.y - 215)
-    exit_button.size = Vector2(165, 54)
-    exit_button.add_theme_font_size_override("font_size", 15)
-    exit_button.visible = false
-    layer.add_child(exit_button)
-    exit_button.pressed.connect(func(): exit_vehicle())
+    _exit_button = Button.new()
+    _exit_button.text = "ВЫЙТИ ИЗ АВТО"
+    _exit_button.position = Vector2(screen_size.x - 190, screen_size.y - 215)
+    _exit_button.size = Vector2(165, 54)
+    _exit_button.add_theme_font_size_override("font_size", 15)
+    _exit_button.visible = false
+    layer.add_child(_exit_button)
+    _exit_button.pressed.connect(func(): exit_vehicle())
     _vehicle_hint = Label.new()
     _vehicle_hint.text = "АВТО: 0 КМ/Ч"
     _vehicle_hint.position = Vector2(screen_size.x - 245, screen_size.y - 270)
@@ -177,15 +178,16 @@ func _build_mobile_controls() -> void:
     _vehicle_hint.add_theme_color_override("font_color", Color(1.0, 0.9, 0.35))
     _vehicle_hint.visible = false
     layer.add_child(_vehicle_hint)
-    var exit_visibility := func() -> void:
-        exit_button.visible = _driving
-
     var hint := Label.new()
     hint.text = "ДВИЖЕНИЕ"
     hint.position = Vector2(42, screen_size.y - 202)
     hint.add_theme_font_size_override("font_size", 13)
     hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.78))
     layer.add_child(hint)
+
+func _process(_delta: float) -> void:
+    if _exit_button != null:
+        _exit_button.visible = _driving
 
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
