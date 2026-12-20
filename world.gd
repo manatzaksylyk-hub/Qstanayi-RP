@@ -126,6 +126,14 @@ func _make_vehicle(pos: Vector3, paint: Color, model_name: String) -> void:
     _box(car, "Windshield", Vector3(0, 1.18, -0.79), Vector3(1.92, 0.55, 0.055), Color(0.32, 0.48, 0.59))
     _box(car, "Rear window", Vector3(0, 1.18, 0.88), Vector3(1.88, 0.5, 0.055), Color(0.25, 0.38, 0.49))
     _box(car, "Front grille", Vector3(0, 0.56, -2.19), Vector3(0.9, 0.24, 0.055), Color(0.035, 0.04, 0.05))
+    if model_name == "Chevrolet Cobalt":
+        # Distinctive compact Cobalt front details and gold bowtie badge.
+        _box(car, "Cobalt upper grille", Vector3(0, 0.79, -2.19), Vector3(1.18, 0.12, 0.055), Color(0.045, 0.05, 0.06))
+        _box(car, "Chevrolet gold bowtie", Vector3(0, 0.72, -2.235), Vector3(0.34, 0.12, 0.035), Color(0.92, 0.66, 0.12))
+        _box(car, "Cobalt front bumper", Vector3(0, 0.38, -2.12), Vector3(1.85, 0.18, 0.16), Color(0.07, 0.075, 0.08))
+        for side in [-1.0, 1.0]:
+            _box(car, "Cobalt mirror", Vector3(side * 1.2, 1.12, -0.48), Vector3(0.28, 0.16, 0.24), paint)
+            _box(car, "Cobalt door trim", Vector3(side * 1.01, 0.72, 0.05), Vector3(0.035, 0.07, 1.1), Color(0.12, 0.12, 0.13))
     for side in [-1.0, 1.0]:
         _box(car, "Headlight", Vector3(side * 0.7, 0.67, -2.18), Vector3(0.48, 0.2, 0.07), Color(0.9, 0.92, 0.82))
         _box(car, "Tail light", Vector3(side * 0.72, 0.68, 1.99), Vector3(0.45, 0.2, 0.07), Color(0.7, 0.035, 0.025))
