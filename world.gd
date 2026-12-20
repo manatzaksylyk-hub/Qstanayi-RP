@@ -4,8 +4,10 @@ func _ready() -> void:
     _make_city()
     _make_lighting()
     _make_people()
-    _make_vehicle(Vector3(9, 0, -7), Color(0.025, 0.045, 0.09))
-    _make_vehicle(Vector3(-16, 0, 13), Color(0.78, 0.8, 0.84))
+    _make_vehicle(Vector3(9, 0, -7), Color(0.025, 0.045, 0.09), "BMW")
+    _make_vehicle(Vector3(-16, 0, 13), Color(0.78, 0.8, 0.84), "Chevrolet Cobalt")
+    _make_vehicle(Vector3(15, 0, 16), Color(0.12, 0.28, 0.58), "Chevrolet Cobalt")
+    _make_vehicle(Vector3(-28, 0, -5), Color(0.72, 0.08, 0.06), "Sedan")
     _make_hud()
 
 func _material(color: Color) -> StandardMaterial3D:
@@ -112,25 +114,41 @@ func _make_people() -> void:
         head.position.y = 1.78
         person.add_child(head)
 
-func _make_vehicle(pos: Vector3, paint: Color) -> void:
+func _make_vehicle(pos: Vector3, paint: Color, model_name: String) -> void:
     var car := Node3D.new()
     car.position = pos
     add_child(car)
-    _box(car, "Car body", Vector3(0, 0.55, 0), Vector3(4.5, 0.75, 2.1), paint)
-    _box(car, "Car cabin", Vector3(0, 1.1, -0.05), Vector3(2.5, 0.75, 1.75), Color(0.08, 0.12, 0.17))
-    _box(car, "Front glass", Vector3(0, 1.12, -0.96), Vector3(1.9, 0.52, 0.06), Color(0.28, 0.43, 0.56))
-    for x in [-1.45, 1.45]:
-        for z in [-0.78, 0.78]:
+    # Low sedan body with bonnet, cabin and boot.
+    _box(car, "Sedan lower body", Vector3(0, 0.52, 0), Vector3(4.35, 0.68, 1.92), paint)
+    _box(car, "Bonnet", Vector3(0, 0.78, -1.35), Vector3(2.0, 0.28, 0.78), paint)
+    _box(car, "Boot", Vector3(0, 0.78, 1.42), Vector3(1.95, 0.3, 0.62), paint)
+    _box(car, "Cabin", Vector3(0, 1.13, 0.05), Vector3(2.35, 0.78, 1.62), Color(0.07, 0.12, 0.17))
+    _box(car, "Windshield", Vector3(0, 1.18, -0.79), Vector3(1.92, 0.55, 0.055), Color(0.32, 0.48, 0.59))
+    _box(car, "Rear window", Vector3(0, 1.18, 0.88), Vector3(1.88, 0.5, 0.055), Color(0.25, 0.38, 0.49))
+    _box(car, "Front grille", Vector3(0, 0.56, -2.19), Vector3(0.9, 0.24, 0.055), Color(0.035, 0.04, 0.05))
+    for side in [-1.0, 1.0]:
+        _box(car, "Headlight", Vector3(side * 0.7, 0.67, -2.18), Vector3(0.48, 0.2, 0.07), Color(0.9, 0.92, 0.82))
+        _box(car, "Tail light", Vector3(side * 0.72, 0.68, 1.99), Vector3(0.45, 0.2, 0.07), Color(0.7, 0.035, 0.025))
+    for x in [-1.4, 1.4]:
+        for z in [-0.72, 0.72]:
             var wheel := MeshInstance3D.new()
             var cylinder := CylinderMesh.new()
-            cylinder.top_radius = 0.43
-            cylinder.bottom_radius = 0.43
+            cylinder.top_radius = 0.39
+            cylinder.bottom_radius = 0.39
             cylinder.height = 0.24
             wheel.mesh = cylinder
             wheel.material_override = _material(Color(0.025, 0.025, 0.03))
             wheel.rotation_degrees.z = 90
-            wheel.position = Vector3(x, 0.43, z)
+            wheel.position = Vector3(x, 0.4, z)
             car.add_child(wheel)
+    var badge := Label3D.new()
+    badge.text = model_name
+    badge.position = Vector3(0, 2.05, 0)
+    badge.font_size = 32
+    badge.pixel_size = 0.006
+    badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    badge.modulate = Color.WHITE
+    car.add_child(badge)
 
 func _make_lighting() -> void:
     var env := WorldEnvironment.new()
