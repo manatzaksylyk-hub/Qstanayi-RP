@@ -193,7 +193,7 @@ func _make_city() -> void:
 
     for i in range(-4, 5):
         for j in range(-4, 5):
-            if abs(i) <= 1 and abs(j) <= 1:
+            if (abs(i) <= 1 and abs(j) <= 1) or (i == -2 and j == -2):
                 continue
             var x := float(i) * 27.0 + 12.0
             var z := float(j) * 27.0 + 12.0
@@ -205,9 +205,7 @@ func _make_city() -> void:
             _box(self, "Roof_%d_%d" % [i, j], Vector3(x, height, z), Vector3(width + 0.5, 0.5, 12.5), Color(0.22, 0.25, 0.29))
             _make_building_details(x, z, width, height, i, j)
 
-    _box(self, "Kostanay landmark base", Vector3(-48, 0, -48), Vector3(18, 0.7, 11), Color(0.72, 0.72, 0.66))
-    _box(self, "Kostanay landmark tower", Vector3(-48, 0.7, -48), Vector3(2.5, 15, 2.5), Color(0.78, 0.79, 0.77))
-    _box(self, "Kostanay sign", Vector3(-23, 16, -24), Vector3(11, 1.1, 0.45), Color(0.12, 0.32, 0.62))
+    
 
     _box(self, "Park grass", Vector3(-34, 0.025, 34), Vector3(26, 0.05, 26), Color(0.15, 0.34, 0.18))
     for t in range(8):
@@ -279,10 +277,11 @@ func _make_kostanay_landmarks() -> void:
         _box(self, "Bridge railing", Vector3(side * 8.5, 1.25, 68), Vector3(0.25, 1.0, 25), Color(0.72, 0.75, 0.77))
 
     # Central park tower landmark.
-    _box(self, "Central park tower base", Vector3(-23, 0, -24), Vector3(5.5, 1.0, 5.5), Color(0.70, 0.66, 0.56))
+    _box(self, "Central park tower base", Vector3(-48, 0, -48), Vector3(8.0, 1.0, 8.0), Color(0.70, 0.66, 0.56))
     _box(self, "Central park tower", Vector3(-48, 1.0, -48), Vector3(3.0, 12.0, 3.0), Color(0.82, 0.79, 0.69))
     _box(self, "Tower roof", Vector3(-48, 13.0, -48), Vector3(4.0, 1.0, 4.0), Color(0.20, 0.28, 0.35))
     _box(self, "Tower clock face", Vector3(-48, 9.5, -49.56), Vector3(1.5, 1.5, 0.12), Color(0.95, 0.91, 0.78))
+    _make_location_sign("КОСТАНАЙ • QSTANAYI", Vector3(-48, 15.0, -43.5), Color(0.12, 0.32, 0.62))
 
     # Mosque-inspired silhouette, built from original shapes.
     _box(self, "Mosque hall", Vector3(31, 0, -31), Vector3(16, 7, 12), Color(0.82, 0.78, 0.67))
