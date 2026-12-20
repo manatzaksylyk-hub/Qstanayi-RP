@@ -227,9 +227,15 @@ func _make_hud() -> void:
     _label(layer, "[Qstanayi RP] Добро пожаловать на сервер!", Vector2(326, 30), 17, Color(0.3, 0.8, 1))
     _label(layer, "[VIP] Продам BMW M5 • [Игрок] Куплю бизнес", Vector2(326, 58), 15, Color.WHITE)
     _panel(layer, Vector2(1000, 18), Vector2(260, 118), Color(0.025, 0.04, 0.07, 0.78))
-    _label(layer, "QSTANAYI RP", Vector2(1020, 28), 22, Color(0.35, 0.75, 1))
-    _label(layer, "2 500 000 ₸", Vector2(1020, 60), 24, Color(0.25, 1, 0.55))
-    _label(layer, "♥ 100     ◆ 100", Vector2(1020, 96), 18, Color.WHITE)
+    var logo := TextureRect.new()
+    logo.texture = load("res://assets/qstanayi_logo.svg")
+    logo.position = Vector2(1010, 20)
+    logo.size = Vector2(238, 53)
+    logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    layer.add_child(logo)
+    _label(layer, "2 500 000 ₸", Vector2(1020, 75), 23, Color(0.25, 1, 0.55))
+    _label(layer, "♥ 100     ◆ 100", Vector2(1020, 105), 17, Color.WHITE)
     _panel(layer, Vector2(18, 365), Vector2(170, 48), Color(0.025, 0.04, 0.07, 0.72))
     _label(layer, "☰  Меню", Vector2(34, 374), 20, Color.WHITE)
     _panel(layer, Vector2(18, 420), Vector2(205, 48), Color(0.025, 0.04, 0.07, 0.72))
