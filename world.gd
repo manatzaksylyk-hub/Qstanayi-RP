@@ -120,6 +120,7 @@ func _format_money(value: int) -> String:
 
 func _ready() -> void:
     _make_city()
+    _make_starting_district()
     _make_kostanay_landmarks()
     _make_city_services()
     _make_street_details()
@@ -213,6 +214,51 @@ func _make_city() -> void:
         _box(self, "Park tree crown %d" % t, Vector3(tx, 3.0, tz), Vector3(3.2, 3.2, 3.2), Color(0.1, 0.31, 0.15))
 
 
+
+
+func _make_starting_district() -> void:
+    # Dense, immediately visible residential blocks around the player spawn.
+    var block_data := [
+        {"x": -24.0, "z": -23.0, "w": 19.0, "d": 18.0, "h": 18.0, "color": Color(0.72, 0.67, 0.57)},
+        {"x": 24.0, "z": -23.0, "w": 19.0, "d": 18.0, "h": 14.0, "color": Color(0.66, 0.70, 0.72)},
+        {"x": -24.0, "z": 24.0, "w": 19.0, "d": 18.0, "h": 12.0, "color": Color(0.76, 0.70, 0.59)},
+        {"x": 24.0, "z": 24.0, "w": 19.0, "d": 18.0, "h": 20.0, "color": Color(0.61, 0.66, 0.69)}
+    ]
+    for i in range(block_data.size()):
+        var b: Dictionary = block_data[i]
+        var x: float = b.x
+        var z: float = b.z
+        var w: float = b.w
+        var d: float = b.d
+        var h: float = b.h
+        var tint: Color = b.color
+        _box(self, "Residential block %d" % i, Vector3(x, 0, z), Vector3(w, h, d), tint, true)
+        _box(self, "Residential roof %d" % i, Vector3(x, h, z), Vector3(w + 0.5, 0.45, d + 0.5), Color(0.22, 0.25, 0.28))
+        # Front-facing rows of large windows, entrance and balconies.
+        for floor in range(int(h / 3.0)):
+            for col in range(5):
+                var wx := x - w * 0.38 + float(col) * w * 0.19
+                var wy := 2.0 + float(floor) * 3.0
+                _box(self, "District window %d %d %d" % [i, floor, col], Vector3(wx, wy, z - d * 0.5 - 0.07), Vector3(2.05, 1.55, 0.12), Color(0.08, 0.19, 0.28))
+                _box(self, "District balcony %d %d %d" % [i, floor, col], Vector3(wx, wy - 1.0, z - d * 0.5 - 0.7), Vector3(2.15, 0.12, 1.1), Color(0.48, 0.50, 0.49))
+        _box(self, "District entrance %d" % i, Vector3(x, 1.25, z - d * 0.5 - 0.13), Vector3(2.2, 2.5, 0.2), Color(0.12, 0.22, 0.29))
+        _box(self, "Entrance canopy %d" % i, Vector3(x, 2.7, z - d * 0.5 - 0.8), Vector3(4.2, 0.25, 1.5), Color(0.32, 0.37, 0.4))
+    # Marked parking bays and planted courtyards along the avenues.
+    for side in [-1.0, 1.0]:
+        for n in range(5):
+            var px := side * 13.2
+            var pz := -30.0 + float(n) * 6.0
+            _box(self, "Parking bay %s %d" % [side, n], Vector3(px, 0.055, pz), Vector3(2.6, 0.035, 5.0), Color(0.82, 0.83, 0.79))
+    for n in range(6):
+        var tx := -39.0 + float(n) * 15.0
+        _box(self, "Courtyard planter %d" % n, Vector3(tx, 0.22, 39.0), Vector3(5.0, 0.44, 3.0), Color(0.20, 0.35, 0.19))
+        var tree := MeshInstance3D.new()
+        var tree_mesh := SphereMesh.new()
+        tree_mesh.radius = 1.8
+        tree.mesh = tree_mesh
+        tree.position = Vector3(tx, 3.0, 39.0)
+        tree.material_override = _material(Color(0.12, 0.31, 0.16))
+        add_child(tree)
 
 func _make_kostanay_landmarks() -> void:
     # Original Kostanay-inspired landmarks and the Tobol river district.
