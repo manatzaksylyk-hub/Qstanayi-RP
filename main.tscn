@@ -14,9 +14,6 @@ script = ExtResource("1")
 position = Vector3(0, 1, 0)
 script = ExtResource("2")
 
-[node name="Body" type="MeshInstance3D" parent="Player"]
-mesh = SubResource("PlayerMesh")
-
 [node name="Collision" type="CollisionShape3D" parent="Player"]
 shape = SubResource("PlayerShape")
 
